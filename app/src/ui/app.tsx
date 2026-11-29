@@ -229,6 +229,7 @@ import { IDeleteWorktreeOptions, WorktreeEntry } from '../models/worktree'
 import { shouldShowWorktreeDropdown } from '../lib/worktree-dropdown'
 import { isAssistedCommitRepositoryLocked } from '../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../lib/git/repository-operation'
+import { BottomTerminalPanel } from './bottom-terminal/bottom-terminal-panel'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -280,6 +281,7 @@ export class App extends React.Component<IAppProps, IAppState> {
   private updateIntervalHandle?: number
 
   private repositoryViewRef = React.createRef<RepositoryView>()
+  private bottomTerminalRef = React.createRef<BottomTerminalPanel>()
 
   /**
    * Gets a value indicating whether or not we're currently showing a
@@ -570,6 +572,8 @@ export class App extends React.Component<IAppProps, IAppState> {
         return this.resizeActiveResizable('decrease-active-resizable-width')
       case 'toggle-changes-filter':
         return this.toggleChangesFilterVisibility()
+      case 'toggle-terminal':
+        return this.bottomTerminalRef.current?.toggle()
       default:
         if (isTestMenuEvent(name)) {
           return showTestUI(
@@ -3408,6 +3412,25 @@ export class App extends React.Component<IAppProps, IAppState> {
     })
   }
 
+  private renderBottomTerminal() {
+    const repository = this.getRepository()
+    const repositoryPath =
+      repository instanceof Repository ? repository.path : null
+
+    return (
+      <BottomTerminalPanel
+        ref={this.bottomTerminalRef}
+        repositoryPath={repositoryPath}
+        theme={this.state.currentTheme}
+        onRefreshRepository={
+          repository instanceof Repository
+            ? () => this.props.dispatcher.refreshRepository(repository)
+            : undefined
+        }
+      />
+    )
+  }
+
   private renderApp() {
     return (
       <div
@@ -3417,6 +3440,7 @@ export class App extends React.Component<IAppProps, IAppState> {
         {this.renderToolbar()}
         {this.renderBanner()}
         {this.renderRepository()}
+        {this.renderBottomTerminal()}
         {this.renderPopups()}
         {this.renderDragElement()}
       </div>

@@ -1,0 +1,581 @@
+body.theme-dark {
+  --color-new: #6dd58c;
+  --color-deleted: #f28b82;
+  --color-modified: #fdd663;
+  --color-renamed: #8ab4f8;
+  --color-conflicted: #fdd663;
+
+  --text-color: #ecebef;
+  --text-secondary-color: #8e8d94;
+  --text-secondary-color-muted: #5e5d65;
+  --background-color: #070707;
+
+  --button-background: #3b82f6;
+  --button-hover-background: #5294ff;
+  --button-text-color: #ffffff;
+  --button-focus-border-color: #8ab4f8;
+
+  --link-button-color: #8ab4f8;
+  --link-button-hover-color: #aecbfa;
+  --link-button-selected-hover-color: #8ab4f8;
+
+  --secondary-button-background: #131217;
+  --secondary-button-border-color: #242329;
+  --secondary-button-hover-border-color: #36353e;
+  --secondary-button-hover-background: #1c1b22;
+  --secondary-button-text-color: #ecebef;
+  --secondary-button-focus-shadow-color: rgba(138, 180, 248, 0.2);
+  --secondary-button-focus-border-color: #8ab4f8;
+
+  --input-icon-warning-color: #fdd663;
+  --input-icon-error-color: #f28b82;
+  --input-icon-hover-background-color: #1c1b22;
+
+  --copilot-commit-glow-color: rgba(138, 180, 248, 0.14);
+  --copilot-commit-accent-color: #8ab4f8;
+
+  --scroll-bar-thumb-background-color: rgba(236, 235, 239, 0.14);
+  --scroll-bar-thumb-background-color-active: rgba(236, 235, 239, 0.32);
+
+  --box-background-color: #070707;
+  --box-alt-background-color: #131217;
+  --box-skeleton-background-color: #1c1b22;
+  --skeleton-background-gradient: -webkit-linear-gradient(
+    left,
+    rgba(19, 18, 23, 0) 0%,
+    rgba(28, 27, 34, 0.7) 50%,
+    rgba(19, 18, 23, 0) 100%
+  );
+
+  --box-border-color: #1e1d24;
+  --box-border-contrast-color: #2e2d36;
+  --box-border-accent-color: #8ab4f8;
+
+  --box-selected-background-color: #1c1b22;
+  --box-hover-background-color: #19181f;
+  --box-selected-border-color: #2b2a33;
+  --box-selected-active-background-color: #1f1e26;
+  --box-selected-active-text-color: #ecebef;
+  --box-selected-active-border-color: #34333d;
+
+  --box-overflow-shadow-background: linear-gradient(
+    180deg,
+    rgba(7, 7, 7, 0) 0%,
+    rgba(7, 7, 7, 1) 90%,
+    rgba(7, 7, 7, 1) 100%
+  );
+  --no-shadow-top: linear-gradient(#070707, rgba(7, 7, 7, 0));
+  --no-shadow-bottom: linear-gradient(rgba(7, 7, 7, 0), #070707);
+  --box-placeholder-color: #6e6d75;
+
+  --co-author-tag-background-color: #1c1b22;
+  --co-author-tag-border-color: #242329;
+
+  --commit-warning-badge-background-color: #131217;
+  --commit-warning-badge-border-color: #242329;
+
+  --shadow-color: rgba(0, 0, 0, 0.65);
+  --base-box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+
+  --toolbar-background-color: #131217;
+  --toolbar-border-color: #1e1d24;
+  --toolbar-text-color: #ecebef;
+  --toolbar-text-secondary-color: #8e8d94;
+
+  --toolbar-button-color: #ecebef;
+  --toolbar-button-border-color: #1e1d24;
+  --toolbar-button-secondary-color: #8e8d94;
+  --toolbar-button-hover-color: #ecebef;
+  --toolbar-button-hover-background-color: #1c1b22;
+  --toolbar-button-focus-background-color: #1c1b22;
+  --toolbar-button-active-color: #ecebef;
+  --toolbar-button-active-background-color: #070707;
+  --toolbar-button-active-border-color: #1e1d24;
+
+  --toolbar-button-progress-color: #1c1b22;
+  --toolbar-button-focus-progress-color: #242329;
+  --toolbar-button-hover-progress-color: #242329;
+  --toolbar-dropdown-text-warning-color: #fdd663;
+  --toolbar-tooltip-background-color: #1c1b22;
+
+  --app-menu-button-active-background-color: #1c1b22;
+  --app-menu-pane-background-color: #131217;
+  --app-menu-divider-color: #242329;
+
+  --toolbar-badge-background-color: #1c1b22;
+  --toolbar-badge-active-background-color: #242329;
+
+  --tab-bar-active-color: #8ab4f8;
+  --tab-bar-background-color: #131217;
+  --tab-bar-hover-background-color: #1c1b22;
+  --tab-bar-count-color: #8e8d94;
+  --tab-bar-count-background-color: #1c1b22;
+
+  --list-item-badge-color: #b8b7be;
+  --list-item-badge-background-color: #1c1b22;
+  --list-item-selected-badge-color: #ecebef;
+  --list-item-selected-badge-background-color: #282730;
+  --list-item-selected-active-badge-color: #ecebef;
+  --list-item-selected-active-badge-background-color: #2b2a34;
+  --list-item-hover-background-color: #1a1920;
+
+  --focus-color: #8ab4f8;
+  --accent-color: #8ab4f8;
+  --diff-linenumber-focus-color: #8ab4f8;
+  --text-field-focus-shadow-color: rgba(138, 180, 248, 0.18);
+
+  --primary-suggested-action-background: #131217;
+  --primary-suggested-action-border-color: #242329;
+  --suggested-action-icon-color: #8ab4f8;
+
+  --diff-background-color: #070707;
+  --diff-text-color: #ecebef;
+  --diff-alt-text-color: #c8c7ce;
+  --diff-border-color: #16151b;
+  --diff-gutter-color: #16151b;
+  --diff-gutter-background-color: #070707;
+  --diff-line-number-color: #5e5d65;
+
+  --diff-selected-background-color: rgba(138, 180, 248, 0.14);
+  --diff-selected-border-color: rgba(138, 180, 248, 0.42);
+  --diff-selected-gutter-color: rgba(138, 180, 248, 0.42);
+
+  --diff-add-background-color: #112b17;
+  --diff-add-border-color: #1b4324;
+  --diff-add-gutter-color: #2ea043;
+  --diff-add-gutter-background-color: #14361c;
+  --diff-add-inner-background-color: #1f5c2e;
+  --diff-add-text-color: #ecebef;
+
+  --diff-delete-background-color: #321215;
+  --diff-delete-border-color: #4f1c21;
+  --diff-delete-gutter-color: #e5534b;
+  --diff-delete-gutter-background-color: #3d1519;
+  --diff-delete-inner-background-color: #662228;
+  --diff-delete-text-color: #fde8e6;
+
+  --diff-hunk-background-color: #0d0c10;
+  --diff-hunk-border-color: #1e1d24;
+  --diff-hunk-gutter-color: #1e1d24;
+  --diff-hunk-gutter-background-color: #0d0c10;
+  --diff-hunk-text-color: #6e6d75;
+
+  --diff-hover-background-color: rgba(138, 180, 248, 0.2);
+  --diff-hover-border-color: #8ab4f8;
+  --diff-hover-gutter-color: #8ab4f8;
+
+  --diff-add-hover-background-color: #16381e;
+  --diff-add-hover-border-color: #3fb950;
+  --diff-add-hover-gutter-color: #3fb950;
+
+  --diff-delete-hover-background-color: #42171b;
+  --diff-delete-hover-border-color: #f85149;
+  --diff-delete-hover-gutter-color: #f85149;
+
+  --diff-empty-row-background-color: #070707;
+  --diff-empty-hunk-handle: #1e1d24;
+
+  --syntax-variable-color: #ecebef;
+  --syntax-alt-variable-color: #9cdcfe;
+  --syntax-keyword-color: #569cd6;
+  --syntax-atom-color: #b5cea8;
+  --syntax-string-color: #ce9178;
+  --syntax-qualifier-color: #d7ba7d;
+  --syntax-type-color: #4ec9b0;
+  --syntax-comment-color: #6e6d75;
+  --syntax-tag-color: #569cd6;
+  --syntax-attribute-color: #9cdcfe;
+  --syntax-link-color: #8ab4f8;
+  --syntax-header-color: #569cd6;
+  --syntax-quote-color: #ce9178;
+
+  --error-color: #f28b82;
+  --form-error-background: rgba(242, 139, 130, 0.14);
+  --form-error-border-color: rgba(242, 139, 130, 0.35);
+
+  --dialog-banner-success-background: rgba(109, 213, 140, 0.16);
+  --dialog-banner-success-border-color: rgba(109, 213, 140, 0.35);
+
+  --input-error-text-color: #f28b82;
+  --overlay-background-color: rgba(0, 0, 0, 0.7);
+
+  --dialog-warning-color: #fdd663;
+  --dialog-information-color: #8ab4f8;
+  --dialog-error-color: #f28b82;
+
+  --banner-warning-background: #1a170f;
+  --banner-warning-link-color: #8ab4f8;
+  --banner-warning-icon-color: #fdd663;
+
+  --file-warning-background-color: rgba(253, 214, 99, 0.12);
+  --file-warning-color: #fdd663;
+  --file-warning-border-color: rgba(253, 214, 99, 0.28);
+
+  --tooltip-background-color: #1c1b22;
+  --tooltip-color: #ecebef;
+  --tooltip-shadow-color: #000000;
+
+  --path-segment-background: #1c1b22;
+  --path-segment-background-focus: #242329;
+
+  --status-pending-color: #fdd663;
+  --status-error-color: #f28b82;
+  --status-success-color: #6dd58c;
+
+  --pr-open-icon-color: #6dd58c;
+  --pr-draft-icon-color: #8e8d94;
+  --pr-timeline-line-color: #242329;
+  --pr-changes-requested-icon-background-color: #f28b82;
+  --pr-approved-icon-background-color: #6dd58c;
+  --pr-commented-icon-color: #8e8d94;
+  --pr-commented-icon-background-color: #1c1b22;
+
+  --call-to-action-bubble-background-color: #8ab4f8;
+  --call-to-action-bubble-color: #070707;
+
+  --title-tool-tip-background-color: #1c1b22;
+
+  --md-border-default-color: #242329;
+  --md-border-muted-color: #1c1b22;
+  --md-canvas-default-color: #070707;
+  --md-canvas-subtle-color: #131217;
+  --md-fg-default-color: #ecebef;
+  --md-fg-muted-color: #8e8d94;
+  --md-danger-fg-color: #f28b82;
+  --md-neutral-muted-color: rgba(142, 141, 148, 0.25);
+  --md-accent-emphasis-color: #8ab4f8;
+  --md-accent-fg-color: #8ab4f8;
+
+  #desktop-app-title-bar {
+    background: #131217 !important;
+    border-bottom: 1px solid #1e1d24 !important;
+  }
+
+  #desktop-app-toolbar {
+    background-color: #131217;
+    border-bottom: 1px solid #1e1d24;
+
+    .toolbar-button > button {
+      border-right-color: #1e1d24;
+    }
+  }
+
+  #repository {
+    border-top: none;
+    background-color: #070707;
+  }
+
+  #repository-sidebar {
+    background-color: #131217;
+    border-right: 1px solid #1e1d24;
+
+    .tab-bar {
+      background-color: #131217;
+
+      &.tabs .tab-bar-item {
+        background-color: #131217;
+        color: #8e8d94;
+        border-bottom: 1px solid #1e1d24;
+        border-right: none;
+
+        &:hover {
+          background-color: #19181f;
+          color: #ecebef;
+        }
+
+        &.selected {
+          color: #ecebef;
+          box-shadow: inset 0 -2px 0 #8ab4f8;
+        }
+
+        &:focus,
+        &:focus-visible {
+          outline: none;
+          box-shadow: inset 0 -2px 0 #8ab4f8;
+        }
+      }
+    }
+
+    .panel,
+    .list .ReactVirtualized__Grid,
+    #compare-view,
+    #compare-view .compare-form,
+    #changes-list-container,
+    .changes-list-container,
+    #commit-summary-container {
+      background-color: #131217;
+    }
+
+    #compare-view .compare-form {
+      border-bottom: 1px solid #1e1d24;
+
+      input {
+        background-color: #0c0b0f;
+        border: 1px solid #242329;
+        border-radius: 6px;
+        color: #ecebef;
+
+        &:focus {
+          border-color: #3a3946;
+          box-shadow: none;
+        }
+      }
+    }
+
+    .list-item {
+      border-bottom: none !important;
+      padding-left: 6px;
+      padding-right: 6px;
+
+      > * {
+        border-radius: 6px;
+        border-bottom: none !important;
+      }
+
+      &:hover:not(.selected) {
+        background-color: transparent;
+
+        > * {
+          background-color: #1a1920;
+        }
+      }
+
+      &.selected {
+        background-color: transparent !important;
+
+        > * {
+          background-color: #1f1e26;
+          box-shadow: inset 0 0 0 1px #2c2b35;
+        }
+      }
+    }
+
+    .list-focus-container.focus-within
+      .list-item.selected:not(.in-keyboard-insertion-mode) {
+      background-color: transparent !important;
+
+      > * {
+        background-color: #1f1e26;
+        box-shadow: inset 0 0 0 1px #32313c;
+      }
+    }
+
+    #commit-list {
+      background-color: #131217;
+
+      .ReactVirtualized__Grid {
+        background-color: #131217;
+      }
+
+      .list-item {
+        padding: 2px 6px;
+        background-color: transparent !important;
+
+        > * {
+          background-color: transparent !important;
+          box-shadow: none !important;
+        }
+
+        &:hover:not(.selected) .commit {
+          background-color: #1a1920;
+        }
+
+        &.selected:not(.in-keyboard-insertion-mode) .commit {
+          background-color: #1f1e26;
+          box-shadow: inset 0 0 0 1px #32313c;
+        }
+      }
+
+      .focus-within:not(.in-keyboard-insertion-mode)
+        .list-item.selected
+        .commit {
+        background-color: #1f1e26;
+        box-shadow: inset 0 0 0 1px #383744;
+      }
+
+      .commit {
+        background-color: transparent;
+        border-bottom: none;
+        border-radius: 6px;
+        padding-left: 8px;
+        padding-right: 10px;
+      }
+
+      .tags .tag {
+        background-color: #1c1b22;
+        border: 1px solid #2a2933;
+        color: #b8b7be;
+        border-radius: 5px;
+      }
+    }
+  }
+
+  #history,
+  #changes,
+  .commit-details,
+  .changed-files-list-container,
+  .diff-wrapper,
+  #diff {
+    background-color: #070707;
+  }
+
+  .commit-details {
+    .header {
+      background-color: #0b0b0e;
+      border-bottom: 1px solid #1e1d24;
+    }
+
+    .commit-body {
+      background-color: #070707;
+      border-bottom: 1px solid #1e1d24;
+    }
+
+    .files-header,
+    .header-container {
+      background-color: #0b0b0e;
+      border-bottom: 1px solid #1e1d24;
+    }
+  }
+
+  #history .commit-details {
+    .files-header,
+    .header-container {
+      background-color: #131217;
+      border-bottom: 1px solid #1e1d24;
+    }
+  }
+
+  #history .file-list,
+  #history .changed-files,
+  .commit-details .changed-files {
+    background-color: #131217;
+    border-right: 1px solid #1e1d24;
+
+    .header {
+      background-color: #131217;
+      border-bottom: 1px solid #1e1d24;
+      color: #8e8d94;
+    }
+
+    .list .ReactVirtualized__Grid {
+      background-color: #131217;
+      padding-top: 4px;
+    }
+
+    .list-item {
+      border-bottom: none !important;
+      padding: 1px 6px;
+      background-color: transparent !important;
+
+      > * {
+        border-radius: 6px;
+        border-bottom: none !important;
+      }
+
+      &:hover:not(.selected) {
+        background-color: transparent;
+
+        > * {
+          background-color: #1a1920;
+        }
+      }
+
+      &.selected {
+        background-color: transparent !important;
+
+        > * {
+          background-color: #1f1e26;
+          box-shadow: inset 0 0 0 1px #32313c;
+        }
+      }
+    }
+
+    .list-focus-container.focus-within
+      .list-item.selected:not(.in-keyboard-insertion-mode) {
+      background-color: transparent !important;
+
+      > * {
+        background-color: #1f1e26;
+        box-shadow: inset 0 0 0 1px #383744;
+      }
+    }
+  }
+
+  .panel.diff-wrapper .header,
+  .changed-file-header,
+  .diff-header {
+    background-color: #0b0b0e;
+    border-bottom: 1px solid #1e1d24;
+  }
+
+  .CodeMirror {
+    background-color: #070707;
+  }
+
+  .cm-s-default {
+    .cm-def {
+      color: #dcdcaa;
+    }
+
+    .cm-property {
+      color: #9cdcfe;
+    }
+
+    .cm-operator {
+      color: #d4d4d4;
+    }
+  }
+
+  .dialog,
+  .foldout-container .foldout,
+  .popover-component {
+    background-color: #131217;
+    border: 1px solid #242329;
+  }
+
+  .dialog {
+    border-radius: 10px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+
+    .dialog-header {
+      background-color: #131217;
+      border-bottom: 1px solid #1e1d24;
+    }
+
+    .dialog-footer {
+      background-color: #131217;
+      border-top: 1px solid #1e1d24;
+    }
+  }
+
+  input[type='text'],
+  input[type='search'],
+  input[type='password'],
+  textarea,
+  select {
+    background-color: #0c0b0f;
+    border-color: #242329;
+    border-radius: 6px;
+    color: #ecebef;
+
+    &:focus {
+      border-color: #8ab4f8;
+    }
+  }
+
+  #bottom-terminal-bar {
+    background-color: #131217;
+    border-top-color: #1e1d24;
+  }
+
+  #bottom-terminal-panel {
+    background-color: #070707;
+    border-top-color: #1e1d24;
+
+    .bottom-terminal-header,
+    .stashes-create-bar {
+      background-color: #131217;
+      border-bottom-color: #1e1d24;
+    }
+  }
+}

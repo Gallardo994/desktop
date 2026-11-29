@@ -124,7 +124,7 @@ export function getBundleOptions(): ReadonlyArray<BuildOptions> {
     metafile: true,
     logLevel: 'info',
     assetNames: 'assets/[name]-[hash]',
-    external: ['electron'],
+    external: ['electron', 'node-pty'],
     define,
     loader: {
       '.png': 'file',

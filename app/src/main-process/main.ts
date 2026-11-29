@@ -55,6 +55,7 @@ import { initializeDesktopNotifications } from './notifications'
 import { openNotificationSettings } from './notification-settings'
 import parseCommandLineArgs from 'minimist'
 import { CLIAction } from '../lib/cli-action'
+import { terminalManager } from './terminal-manager'
 
 app.setAppLogsPath()
 enableSourceMaps()
@@ -682,6 +683,29 @@ app.on('ready', () => {
   ipcMain.on('select-all-window-contents', () =>
     mainWindow?.selectAllWindowContents()
   )
+
+  ipcMain.handle(
+    'terminal-spawn',
+    async (event, sessionId, cwd, cols, rows) => {
+      return terminalManager.spawn(sessionId, cwd, cols, rows, event.sender)
+    }
+  )
+
+  ipcMain.on('terminal-write', (_, sessionId, data) => {
+    terminalManager.write(sessionId, data)
+  })
+
+  ipcMain.on('terminal-resize', (_, sessionId, cols, rows) => {
+    terminalManager.resize(sessionId, cols, rows)
+  })
+
+  ipcMain.on('terminal-kill', (_, sessionId) => {
+    terminalManager.kill(sessionId)
+  })
+
+  app.on('before-quit', () => {
+    terminalManager.killAll()
+  })
 
   /** An event sent by the renderer indicating a modal dialog is opened */
   ipcMain.on('dialog-did-open', () => mainWindow?.dialogDidOpen())

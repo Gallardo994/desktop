@@ -451,42 +451,8 @@ export class NoChanges extends React.Component<
     this.props.dispatcher.incrementMetric('suggestedStepViewStash')
 
   private renderPublishRepositoryAction() {
-    // This is a bit confusing, there's no dedicated
-    // publish menu item, the 'Push' menu item will initiate
-    // a publish if the repository doesn't have a remote. We'll
-    // use it here for the keyboard shortcut only.
-    const itemId: MenuIDs = 'push'
-    const menuItem = this.getMenuItemInfo(itemId)
-
-    if (menuItem === undefined) {
-      log.error(`Could not find matching menu item for ${itemId}`)
-      return null
-    }
-
-    const discoverabilityContent = (
-      <>
-        Always available in the toolbar for local repositories or{' '}
-        {this.renderDiscoverabilityKeyboardShortcut(menuItem)}
-      </>
-    )
-
-    return (
-      <MenuBackedSuggestedAction
-        key="publish-repository-action"
-        title="Publish your repository to GitHub"
-        description="This repository is currently only available on your local machine. By publishing it on GitHub you can share it, and collaborate with others."
-        discoverabilityContent={discoverabilityContent}
-        buttonText="Publish repository"
-        menuItemId={itemId}
-        type="primary"
-        disabled={!menuItem.enabled}
-        onClick={this.onPublishRepositoryClicked}
-      />
-    )
+    return null
   }
-
-  private onPublishRepositoryClicked = () =>
-    this.props.dispatcher.incrementMetric('suggestedStepPublishRepository')
 
   private renderPublishBranchAction(tip: IValidBranch) {
     // This is a bit confusing, there's no dedicated

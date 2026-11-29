@@ -170,5 +170,10 @@
     "reserved-words": "^0.1.2",
     "tsconfig-paths": "^3.9.0",
     "tsx": "^4.19.3"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "printenvz": true,
+    "process-proxy": true
   }
 }

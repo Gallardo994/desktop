@@ -44,6 +44,7 @@ import {
 } from './dist-info'
 
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -337,6 +338,22 @@ function copyDependencies() {
     ),
     { recursive: true, verbatimSymlinks: true }
   )
+
+  console.log('  Copying node-pty…')
+  const nodePtySource = path.resolve(projectRoot, 'app/node_modules/node-pty')
+  const nodePtyDest = path.resolve(outRoot, 'node_modules/node-pty')
+  removeAndCopy(nodePtySource, nodePtyDest)
+  if (process.platform === 'darwin') {
+    const spawnHelper = path.resolve(
+      nodePtyDest,
+      'prebuilds',
+      `darwin-${getDistArchitecture()}`,
+      'spawn-helper'
+    )
+    if (existsSync(spawnHelper)) {
+      chmodSync(spawnHelper, 0o755)
+    }
+  }
 }
 
 function generateLicenseMetadata(outRoot: string) {

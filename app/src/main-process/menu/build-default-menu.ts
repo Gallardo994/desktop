@@ -234,6 +234,12 @@ export function buildDefaultMenuTemplate({
         click: emit('toggle-changes-filter'),
       },
       {
+        label: __DARWIN__ ? 'Toggle Terminal' : 'Toggle &terminal',
+        id: 'toggle-terminal',
+        accelerator: 'Ctrl+`',
+        click: emit('toggle-terminal'),
+      },
+      {
         label: __DARWIN__ ? 'Toggle Full Screen' : 'Toggle &full screen',
         role: 'togglefullscreen',
       },
@@ -376,6 +382,7 @@ export function buildDefaultMenuTemplate({
           : 'Open in GitHub &Copilot',
         id: 'open-in-copilot-app',
         accelerator: 'CmdOrCtrl+Shift+J',
+        visible: false,
         click: emit('open-in-copilot-app'),
       },
       {
