@@ -2,6 +2,7 @@ import * as React from 'react'
 import { writeClipboardText } from '../main-process-proxy'
 import {
   formatPathSearchQuery,
+  requestFileBlame,
   requestHistorySearch,
 } from '../../lib/fork-actions'
 import * as Path from 'path'
@@ -417,6 +418,14 @@ export class SelectedCommits extends React.Component<
       {
         label: 'Show File History',
         action: () => requestHistorySearch(formatPathSearchQuery(file.path)),
+      },
+      {
+        label: 'Blame / Annotate File',
+        action: () =>
+          requestFileBlame(
+            file.path,
+            selectedCommits.length === 1 ? selectedCommits[0].sha : undefined
+          ),
       },
       { type: 'separator' },
       {
