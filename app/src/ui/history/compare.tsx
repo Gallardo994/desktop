@@ -35,6 +35,7 @@ import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
 import { formatNumber } from '../../lib/format-number'
 import { searchCommits } from '../../lib/git/search-commits'
+import { copyCommitPatch, saveCommitPatch } from '../../lib/git/patch-actions'
 import {
   consumePendingHistorySearch,
   subscribeHistorySearch,
@@ -489,6 +490,8 @@ export class CompareSidebar extends React.Component<
         onCheckoutCommit={this.onCheckoutCommit}
         onCreateTag={this.onCreateTag}
         onDeleteTag={this.onDeleteTag}
+        onCopyPatch={this.onCopyPatch}
+        onSavePatch={this.onSavePatch}
         onCherryPick={this.onCherryPick}
         onDropCommitInsertion={this.onDropCommitInsertion}
         onKeyboardReorder={this.onKeyboardReorder}
@@ -521,6 +524,20 @@ export class CompareSidebar extends React.Component<
 
   private onCancelKeyboardReorder = () => {
     this.setState({ keyboardReorderData: undefined })
+  }
+
+  private onCopyPatch = (commit: Commit) => {
+    copyCommitPatch(this.props.repository.path, commit.sha).catch(err =>
+      this.props.dispatcher.postError(err)
+    )
+  }
+
+  private onSavePatch = (commit: Commit) => {
+    saveCommitPatch(
+      this.props.repository.path,
+      commit.sha,
+      commit.summary
+    ).catch(err => this.props.dispatcher.postError(err))
   }
 
   private onDropCommitInsertion = async (
