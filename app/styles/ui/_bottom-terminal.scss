@@ -674,10 +674,15 @@ body.theme-dark #bottom-terminal-panel .terminal-pane {
   }
 }
 
+#compare-view:has(.history-commit-search) .compare-form {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
 .history-commit-search {
-  padding: 0 var(--spacing) var(--spacing);
+  padding: var(--spacing-half);
   background-color: var(--box-alt-background-color);
-  border-bottom: 1px solid var(--box-border-color);
+  border-bottom: var(--base-border);
   flex-shrink: 0;
 
   .history-commit-search-meta {
