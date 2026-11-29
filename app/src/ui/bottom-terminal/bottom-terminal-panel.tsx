@@ -119,6 +119,20 @@ export class BottomTerminalPanel extends React.Component<
     })
   }
 
+  public openTab = (tab: BottomTerminalTab): void => {
+    localStorage.setItem(OPEN_STORAGE_KEY, 'true')
+    localStorage.setItem(TAB_STORAGE_KEY, tab)
+    const key = terminalKeyFor(this.props.repositoryPath)
+    this.setState(prev => ({
+      isOpen: true,
+      activeTab: tab,
+      mountedTerminalKeys:
+        tab === 'terminal' && !prev.mountedTerminalKeys.includes(key)
+          ? [...prev.mountedTerminalKeys, key]
+          : prev.mountedTerminalKeys,
+    }))
+  }
+
   public componentDidMount(): void {
     this.unsubscribeLog = gitCommandLogStore.subscribe(entries => {
       this.setState({ entries })

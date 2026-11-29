@@ -231,6 +231,10 @@ import { isAssistedCommitRepositoryLocked } from '../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../lib/git/repository-operation'
 import { BottomTerminalPanel } from './bottom-terminal/bottom-terminal-panel'
 import { subscribeHistorySearch } from '../lib/fork-actions'
+import {
+  QuickActionsPalette,
+  getBranchNameFromTip,
+} from './quick-actions/quick-actions-palette'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -3439,6 +3443,31 @@ export class App extends React.Component<IAppProps, IAppState> {
     )
   }
 
+  private renderQuickActionsPalette() {
+    const selectedState = this.state.selectedState
+    const isRepo =
+      selectedState !== null && selectedState.type === SelectionType.Repository
+    const currentRepository = isRepo ? selectedState.repository : null
+    const branches = isRepo ? selectedState.state.branchesState.allBranches : []
+    const currentBranchName = isRepo
+      ? getBranchNameFromTip(selectedState.state.branchesState.tip)
+      : null
+
+    return (
+      <QuickActionsPalette
+        repositories={this.state.repositories}
+        currentRepository={currentRepository}
+        branches={branches}
+        currentBranchName={currentBranchName}
+        dispatcher={this.props.dispatcher}
+        onToggleTerminal={() => this.bottomTerminalRef.current?.toggle()}
+        onOpenBottomTab={tab => this.bottomTerminalRef.current?.openTab(tab)}
+        onOpenInExternalEditor={this.onOpenInExternalEditor}
+        onRevealRepository={this.showRepository}
+      />
+    )
+  }
+
   private renderApp() {
     return (
       <div
@@ -3449,6 +3478,7 @@ export class App extends React.Component<IAppProps, IAppState> {
         {this.renderBanner()}
         {this.renderRepository()}
         {this.renderBottomTerminal()}
+        {this.renderQuickActionsPalette()}
         {this.renderPopups()}
         {this.renderDragElement()}
       </div>
