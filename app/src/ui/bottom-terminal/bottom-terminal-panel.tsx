@@ -10,8 +10,9 @@ import { ApplicationTheme } from '../lib/application-theme'
 import { GitCommandLogView } from './git-command-log-view'
 import { InteractiveTerminalView } from './interactive-terminal-view'
 import { StashesView } from './stashes-view'
+import { ReflogView } from './reflog-view'
 
-export type BottomTerminalTab = 'commands' | 'terminal' | 'stashes'
+export type BottomTerminalTab = 'commands' | 'terminal' | 'stashes' | 'reflog'
 
 interface IBottomTerminalPanelProps {
   readonly repositoryPath: string | null
@@ -27,6 +28,7 @@ interface IBottomTerminalPanelState {
   readonly hideBackground: boolean
   readonly mutationsOnly: boolean
   readonly filterText: string
+  readonly reflogFilterText: string
   readonly mountedTerminalKeys: ReadonlyArray<string>
   readonly restartTokens: Readonly<Record<string, number>>
   readonly stashCount: number
@@ -55,7 +57,7 @@ function readStoredHeight(): number {
 
 function readStoredTab(): BottomTerminalTab {
   const raw = localStorage.getItem(TAB_STORAGE_KEY)
-  if (raw === 'terminal' || raw === 'stashes') {
+  if (raw === 'terminal' || raw === 'stashes' || raw === 'reflog') {
     return raw
   }
   return 'commands'
@@ -71,6 +73,7 @@ export class BottomTerminalPanel extends React.Component<
 > {
   private unsubscribeLog: (() => void) | null = null
   private stashesViewRef = React.createRef<StashesView>()
+  private reflogViewRef = React.createRef<ReflogView>()
   private dragging = false
   private dragStartY = 0
   private dragStartHeight = DEFAULT_HEIGHT
@@ -88,6 +91,7 @@ export class BottomTerminalPanel extends React.Component<
       hideBackground: true,
       mutationsOnly: false,
       filterText: '',
+      reflogFilterText: '',
       mountedTerminalKeys:
         isOpen && activeTab === 'terminal' ? [initialKey] : [],
       restartTokens: {},
@@ -212,6 +216,10 @@ export class BottomTerminalPanel extends React.Component<
     this.stashesViewRef.current?.refresh()
   }
 
+  private onRefreshReflog = (): void => {
+    this.reflogViewRef.current?.refresh()
+  }
+
   private onStashCountChanged = (stashCount: number): void => {
     this.setState({ stashCount })
   }
@@ -270,6 +278,7 @@ export class BottomTerminalPanel extends React.Component<
       hideBackground,
       mutationsOnly,
       filterText,
+      reflogFilterText,
       mountedTerminalKeys,
       restartTokens,
       stashCount,
@@ -330,6 +339,15 @@ export class BottomTerminalPanel extends React.Component<
                 {stashCount > 0 && (
                   <span className="tab-count">{stashCount}</span>
                 )}
+              </button>
+              <button
+                type="button"
+                className={classNames('bottom-terminal-tab', {
+                  active: activeTab === 'reflog',
+                })}
+                onClick={() => this.selectTab('reflog')}
+              >
+                Reflog
               </button>
             </div>
 
@@ -406,6 +424,27 @@ export class BottomTerminalPanel extends React.Component<
                   Refresh
                 </button>
               )}
+              {activeTab === 'reflog' && (
+                <>
+                  <input
+                    type="text"
+                    className="header-filter-input"
+                    placeholder="Filter reflog…"
+                    value={reflogFilterText}
+                    onChange={e =>
+                      this.setState({ reflogFilterText: e.target.value })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="header-action-button"
+                    onClick={this.onRefreshReflog}
+                    title="Refresh reflog"
+                  >
+                    Refresh
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="header-action-button collapse-button"
@@ -463,6 +502,19 @@ export class BottomTerminalPanel extends React.Component<
                 isVisible={isOpen && activeTab === 'stashes'}
                 onRefreshRepository={this.props.onRefreshRepository}
                 onCountChanged={this.onStashCountChanged}
+              />
+            </div>
+
+            <div
+              className="bottom-terminal-pane"
+              style={{ display: activeTab === 'reflog' ? 'flex' : 'none' }}
+            >
+              <ReflogView
+                ref={this.reflogViewRef}
+                repositoryPath={repositoryPath}
+                isVisible={isOpen && activeTab === 'reflog'}
+                filterText={reflogFilterText}
+                onRefreshRepository={this.props.onRefreshRepository}
               />
             </div>
           </div>

@@ -592,3 +592,84 @@ body.theme-dark #bottom-terminal-panel .terminal-pane {
 #preferences .tab-bar-item:has([id*='copilot']) {
   display: none !important;
 }
+
+.reflog-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.reflog-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  font-size: 11px;
+}
+
+.reflog-entry {
+  border-bottom: 1px solid var(--box-border-color);
+
+  .reflog-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--box-hover-background-color);
+    }
+  }
+
+  .reflog-sha {
+    font-family: var(--font-family-monospace);
+    font-size: 10px;
+    color: var(--text-secondary-color);
+    flex-shrink: 0;
+  }
+
+  .reflog-action {
+    color: var(--text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .reflog-subject {
+    color: var(--text-secondary-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .stash-time {
+    margin-left: auto;
+    color: var(--text-secondary-color);
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .stash-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .reflog-commit-preview {
+    margin: 0;
+    padding: 6px 12px;
+    max-height: 220px;
+    overflow: auto;
+    font-family: var(--font-family-monospace);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-color);
+    white-space: pre-wrap;
+  }
+}
