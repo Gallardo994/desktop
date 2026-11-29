@@ -99,8 +99,7 @@ export function enableImagePreviewsForDDSFiles(): boolean {
  * IMPORTANT: do not enable it in prod without checking the account's eligibility
  * via the remote feature flag `desktop_copilot_assisted_commits`
  */
-export const enableCopilotAssistedCommit = (account: Account) =>
-  enableBetaFeatures()
+export const enableCopilotAssistedCommit = (account: Account) => false
 
 export function enableAccessibleListToolTips(): boolean {
   return enableBetaFeatures()

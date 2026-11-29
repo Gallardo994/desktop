@@ -45,16 +45,7 @@ export function getAccountForCopilot(
   accounts: ReadonlyArray<Account>,
   repository: Repository
 ): Account | undefined {
-  // Prefer the account that is associated to this repository.
-  const repositoryAccount = getAccountForRepository(accounts, repository)
-  if (
-    repositoryAccount !== null &&
-    repositoryAccount.isCopilotDesktopEnabled === true
-  ) {
-    return repositoryAccount
-  }
-
-  return accounts.find(account => account.isCopilotDesktopEnabled === true)
+  return undefined
 }
 
 /**
