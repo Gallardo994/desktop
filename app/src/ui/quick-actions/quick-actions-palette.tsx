@@ -10,6 +10,11 @@ import { writeClipboardText } from '../main-process-proxy'
 import { FetchType } from '../../models/fetch'
 import { PopupType } from '../../models/popup'
 import { RepositorySectionTab } from '../../lib/app-state'
+import {
+  applyPatchFromFile,
+  copyWorkingTreePatch,
+  saveWorkingTreePatch,
+} from '../../lib/git/patch-actions'
 
 export interface IQuickActionItem {
   readonly id: string
@@ -222,6 +227,38 @@ export class QuickActionsPalette extends React.Component<
           category: 'Action',
           label: 'Show in Finder',
           run: onRevealRepository,
+        },
+        {
+          id: 'action:copy-working-patch',
+          category: 'Action',
+          label: 'Copy working tree diff as patch',
+          run: () =>
+            copyWorkingTreePatch(currentRepository.path).catch(err =>
+              dispatcher.postError(err)
+            ),
+        },
+        {
+          id: 'action:save-working-patch',
+          category: 'Action',
+          label: 'Save working tree diff as .patch…',
+          run: () =>
+            saveWorkingTreePatch(
+              currentRepository.path,
+              currentRepository.name
+            ).catch(err => dispatcher.postError(err)),
+        },
+        {
+          id: 'action:apply-patch',
+          category: 'Action',
+          label: 'Apply .patch file…',
+          run: () =>
+            applyPatchFromFile(currentRepository.path)
+              .then(applied => {
+                if (applied) {
+                  dispatcher.refreshRepository(currentRepository)
+                }
+              })
+              .catch(err => dispatcher.postError(err)),
         }
       )
 

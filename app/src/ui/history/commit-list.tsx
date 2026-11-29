@@ -107,6 +107,12 @@ interface ICommitListProps {
   /** Callback to fire to open the dialog to create a new tag on the given commit */
   readonly onCreateTag?: (targetCommitSha: string) => void
 
+  /** Callback to copy a commit as a git patch */
+  readonly onCopyPatch?: (commit: Commit) => void
+
+  /** Callback to save a commit as a .patch file */
+  readonly onSavePatch?: (commit: Commit) => void
+
   /** Callback to fire to delete an unpushed tag */
   readonly onDeleteTag?: (tagName: string) => void
 
@@ -852,6 +858,16 @@ export class CommitList extends React.Component<
       {
         label: 'Copy SHA',
         action: () => writeClipboardText(commit.sha),
+      },
+      {
+        label: 'Copy Patch',
+        action: () => this.props.onCopyPatch?.(commit),
+        enabled: this.props.onCopyPatch !== undefined,
+      },
+      {
+        label: 'Save as .patch…',
+        action: () => this.props.onSavePatch?.(commit),
+        enabled: this.props.onSavePatch !== undefined,
       },
       {
         label: __DARWIN__ ? darwinTagsLabel : windowTagsLabel,
