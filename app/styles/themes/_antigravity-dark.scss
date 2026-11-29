@@ -258,6 +258,25 @@ body.theme-dark {
     .toolbar-button > button {
       border-right-color: #1e1d24;
     }
+
+    .ahead-behind {
+      background: rgba(138, 180, 248, 0.16);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      color: #8ab4f8;
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 9px;
+      align-items: center;
+
+      .octicon {
+        color: #8ab4f8;
+      }
+    }
+
+    .toolbar-button > button:hover .ahead-behind {
+      background: rgba(138, 180, 248, 0.24);
+      border-color: rgba(138, 180, 248, 0.5);
+    }
   }
 
   #repository {
