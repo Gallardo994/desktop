@@ -34,3 +34,26 @@ export function formatPathSearchQuery(filePath: string): string {
   const normalized = filePath.replace(/\\/g, '/')
   return /\s/.test(normalized) ? `path:"${normalized}"` : `path:${normalized}`
 }
+
+export interface IFileBlameRequest {
+  readonly filePath: string
+  readonly revision?: string
+}
+
+type FileBlameListener = (request: IFileBlameRequest) => void
+
+const fileBlameListeners = new Set<FileBlameListener>()
+
+export function requestFileBlame(filePath: string, revision?: string): void {
+  const request: IFileBlameRequest = { filePath, revision }
+  for (const listener of fileBlameListeners) {
+    listener(request)
+  }
+}
+
+export function subscribeFileBlame(listener: FileBlameListener): () => void {
+  fileBlameListeners.add(listener)
+  return () => {
+    fileBlameListeners.delete(listener)
+  }
+}

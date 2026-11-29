@@ -235,6 +235,7 @@ import {
   QuickActionsPalette,
   getBranchNameFromTip,
 } from './quick-actions/quick-actions-palette'
+import { FileBlameOverlay } from './file-blame/file-blame-dialog'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -3479,6 +3480,13 @@ export class App extends React.Component<IAppProps, IAppState> {
         {this.renderRepository()}
         {this.renderBottomTerminal()}
         {this.renderQuickActionsPalette()}
+        <FileBlameOverlay
+          repositoryPath={
+            this.getRepository() instanceof Repository
+              ? (this.getRepository() as Repository).path
+              : null
+          }
+        />
         {this.renderPopups()}
         {this.renderDragElement()}
       </div>
