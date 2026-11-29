@@ -2,6 +2,8 @@ import * as React from 'react'
 import memoize from 'memoize-one'
 import { GitHubRepository } from '../../models/github-repository'
 import { Commit, CommitOneLine } from '../../models/commit'
+import memoizeOne from 'memoize-one'
+import { computeCommitGraph } from '../../lib/git/commit-graph'
 import { CommitListItem } from './commit-list-item'
 import { KeyboardInsertionData, List } from '../lib/list'
 import { arrayEquals } from '../../lib/equality'
@@ -112,6 +114,8 @@ interface ICommitListProps {
 
   /** Callback to save a commit as a .patch file */
   readonly onSavePatch?: (commit: Commit) => void
+
+  readonly showCommitGraph?: boolean
 
   /** Callback to fire to delete an unpushed tag */
   readonly onDeleteTag?: (tagName: string) => void
@@ -278,9 +282,22 @@ export class CommitList extends React.Component<
   private isLocalCommit = (sha: string) =>
     this.props.localCommitSHAs.includes(sha)
 
+  private getCommitGraph = memoizeOne(
+    (
+      commitSHAs: ReadonlyArray<string>,
+      commitLookup: Map<string, Commit>,
+      enabled: boolean
+    ) => (enabled ? computeCommitGraph(commitSHAs, commitLookup) : null)
+  )
+
   private renderCommit = (row: number) => {
     const sha = this.props.commitSHAs[row]
     const commit = this.props.commitLookup.get(sha)
+    const graphRows = this.getCommitGraph(
+      this.props.commitSHAs,
+      this.props.commitLookup,
+      this.props.showCommitGraph === true
+    )
 
     if (commit == null) {
       if (__DEV__) {
@@ -321,6 +338,7 @@ export class CommitList extends React.Component<
         disableSquashing={this.props.disableSquashing}
         accounts={this.props.accounts}
         preferAbsoluteDates={this.props.preferAbsoluteDates}
+        graphRow={graphRows ? graphRows[row] : undefined}
       />
     )
   }

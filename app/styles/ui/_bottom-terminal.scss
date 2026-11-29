@@ -1062,3 +1062,9 @@ body.theme-dark #bottom-terminal-panel .terminal-pane {
   border-color: var(--color-deleted);
   color: var(--color-deleted);
 }
+
+.commit-graph-cell {
+  flex-shrink: 0;
+  margin-right: 6px;
+  display: block;
+}
