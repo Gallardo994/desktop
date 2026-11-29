@@ -15,6 +15,7 @@ import {
   copyWorkingTreePatch,
   saveWorkingTreePatch,
 } from '../../lib/git/patch-actions'
+import { requestBranchCleanup } from '../../lib/fork-actions'
 
 export interface IQuickActionItem {
   readonly id: string
@@ -259,6 +260,12 @@ export class QuickActionsPalette extends React.Component<
                 }
               })
               .catch(err => dispatcher.postError(err)),
+        },
+        {
+          id: 'action:branch-cleanup',
+          category: 'Action',
+          label: 'Clean up stale / [gone] branches…',
+          run: requestBranchCleanup,
         }
       )
 

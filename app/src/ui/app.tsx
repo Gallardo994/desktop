@@ -236,6 +236,7 @@ import {
   getBranchNameFromTip,
 } from './quick-actions/quick-actions-palette'
 import { FileBlameOverlay } from './file-blame/file-blame-dialog'
+import { BranchCleanupOverlay } from './branch-cleanup/branch-cleanup-dialog'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -3485,6 +3486,26 @@ export class App extends React.Component<IAppProps, IAppState> {
             this.getRepository() instanceof Repository
               ? (this.getRepository() as Repository).path
               : null
+          }
+        />
+        <BranchCleanupOverlay
+          repositoryPath={
+            this.getRepository() instanceof Repository
+              ? (this.getRepository() as Repository).path
+              : null
+          }
+          repositoryName={
+            this.getRepository() instanceof Repository
+              ? (this.getRepository() as Repository).name
+              : null
+          }
+          onRefreshRepository={
+            this.getRepository() instanceof Repository
+              ? () =>
+                  this.props.dispatcher.refreshRepository(
+                    this.getRepository() as Repository
+                  )
+              : undefined
           }
         />
         {this.renderPopups()}
