@@ -44,6 +44,10 @@ import { IAutocompletionProvider } from '../autocompletion'
 import { showContextualMenu } from '../../lib/menu-item'
 import { arrayEquals } from '../../lib/equality'
 import { writeClipboardText } from '../main-process-proxy'
+import {
+  formatPathSearchQuery,
+  requestHistorySearch,
+} from '../../lib/fork-actions'
 import { basename } from 'path'
 import { Commit, ICommitContext } from '../../models/commit'
 import {
@@ -814,6 +818,11 @@ export class FilterChangesList extends React.Component<
       )
     } else {
       items.push(
+        { type: 'separator' },
+        {
+          label: 'Show File History',
+          action: () => requestHistorySearch(formatPathSearchQuery(file.path)),
+        },
         { type: 'separator' },
         this.getCopyPathMenuItem(file),
         this.getCopyRelativePathMenuItem(file)

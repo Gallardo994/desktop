@@ -35,6 +35,10 @@ import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
 import { formatNumber } from '../../lib/format-number'
 import { searchCommits } from '../../lib/git/search-commits'
+import {
+  consumePendingHistorySearch,
+  subscribeHistorySearch,
+} from '../../lib/fork-actions'
 
 interface ICompareSidebarProps {
   readonly repository: Repository
@@ -93,6 +97,7 @@ export class CompareSidebar extends React.Component<
   private searchTextbox: TextBox | null = null
   private searchDebounceTimer: number | null = null
   private searchRequestId = 0
+  private unsubscribeHistorySearch: (() => void) | null = null
   private readonly loadChangedFilesScheduler = new ThrottledScheduler(200)
   private branchList: BranchList | null = null
   private commitListRef = React.createRef<CommitList>()
@@ -169,7 +174,20 @@ export class CompareSidebar extends React.Component<
     this.props.dispatcher.initializeCompare(this.props.repository)
   }
 
+  public componentDidMount() {
+    this.unsubscribeHistorySearch = subscribeHistorySearch(request => {
+      consumePendingHistorySearch()
+      this.onCommitSearchChanged(request.query)
+    })
+    const pending = consumePendingHistorySearch()
+    if (pending !== null) {
+      this.onCommitSearchChanged(pending.query)
+    }
+  }
+
   public componentWillUnmount() {
+    this.unsubscribeHistorySearch?.()
+    this.unsubscribeHistorySearch = null
     this.textbox = null
     this.searchTextbox = null
     if (this.searchDebounceTimer !== null) {

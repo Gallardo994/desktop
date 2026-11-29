@@ -230,6 +230,7 @@ import { shouldShowWorktreeDropdown } from '../lib/worktree-dropdown'
 import { isAssistedCommitRepositoryLocked } from '../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../lib/git/repository-operation'
 import { BottomTerminalPanel } from './bottom-terminal/bottom-terminal-panel'
+import { subscribeHistorySearch } from '../lib/fork-actions'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -282,6 +283,7 @@ export class App extends React.Component<IAppProps, IAppState> {
 
   private repositoryViewRef = React.createRef<RepositoryView>()
   private bottomTerminalRef = React.createRef<BottomTerminalPanel>()
+  private unsubscribeHistorySearch: (() => void) | null = null
 
   /**
    * Gets a value indicating whether or not we're currently showing a
@@ -384,6 +386,8 @@ export class App extends React.Component<IAppProps, IAppState> {
   }
 
   public componentWillUnmount() {
+    this.unsubscribeHistorySearch?.()
+    this.unsubscribeHistorySearch = null
     window.clearInterval(this.updateIntervalHandle)
 
     if (__DARWIN__) {
@@ -1060,6 +1064,10 @@ export class App extends React.Component<IAppProps, IAppState> {
   }
 
   public componentDidMount() {
+    this.unsubscribeHistorySearch = subscribeHistorySearch(() => {
+      this.showHistory(false)
+    })
+
     document.ondragover = e => {
       if (e.dataTransfer != null) {
         if (this.isShowingModal) {
