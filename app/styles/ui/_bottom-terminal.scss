@@ -982,3 +982,83 @@ body.theme-dark #bottom-terminal-panel .terminal-pane {
   color: var(--text-color);
   vertical-align: top;
 }
+
+.branch-cleanup-modal {
+  width: 560px;
+  max-width: 90vw;
+  max-height: 70vh;
+}
+
+.branch-cleanup-body {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.branch-cleanup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--box-hover-background-color);
+  }
+}
+
+.branch-cleanup-badge {
+  font-family: var(--font-family-monospace);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--box-border-color);
+  flex-shrink: 0;
+
+  &.gone {
+    color: var(--color-deleted);
+    border-color: var(--color-deleted);
+  }
+
+  &.merged {
+    color: var(--color-new);
+    border-color: var(--color-new);
+  }
+}
+
+.branch-cleanup-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-family-monospace);
+  color: var(--text-color);
+}
+
+.branch-cleanup-time {
+  color: var(--text-secondary-color);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.fork-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: var(--box-alt-background-color);
+  border-top: 1px solid var(--box-border-color);
+}
+
+.branch-cleanup-summary {
+  font-size: 11px;
+  color: var(--text-secondary-color);
+}
+
+.header-action-button.danger {
+  border-color: var(--color-deleted);
+  color: var(--color-deleted);
+}

@@ -57,3 +57,22 @@ export function subscribeFileBlame(listener: FileBlameListener): () => void {
     fileBlameListeners.delete(listener)
   }
 }
+
+type BranchCleanupListener = () => void
+
+const branchCleanupListeners = new Set<BranchCleanupListener>()
+
+export function requestBranchCleanup(): void {
+  for (const listener of branchCleanupListeners) {
+    listener()
+  }
+}
+
+export function subscribeBranchCleanup(
+  listener: BranchCleanupListener
+): () => void {
+  branchCleanupListeners.add(listener)
+  return () => {
+    branchCleanupListeners.delete(listener)
+  }
+}
