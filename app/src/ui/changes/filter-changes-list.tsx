@@ -46,6 +46,7 @@ import { arrayEquals } from '../../lib/equality'
 import { writeClipboardText } from '../main-process-proxy'
 import {
   formatPathSearchQuery,
+  requestFileBlame,
   requestHistorySearch,
 } from '../../lib/fork-actions'
 import { basename } from 'path'
@@ -823,6 +824,11 @@ export class FilterChangesList extends React.Component<
         {
           label: 'Show File History',
           action: () => requestHistorySearch(formatPathSearchQuery(file.path)),
+        },
+        {
+          label: 'Blame / Annotate File',
+          action: () => requestFileBlame(file.path),
+          enabled: status.kind !== AppFileStatusKind.Untracked,
         },
         { type: 'separator' },
         this.getCopyPathMenuItem(file),
