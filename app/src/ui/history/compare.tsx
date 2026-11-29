@@ -306,7 +306,7 @@ export class CompareSidebar extends React.Component<
           ariaLabel="Search commits"
           symbol={octicons.search}
           displayClearButton={true}
-          placeholder="Search commits (author:, path:, code:)"
+          placeholder="Search commits…"
           value={commitSearchQuery}
           onRef={this.onSearchTextboxRef}
           onValueChanged={this.onCommitSearchChanged}
