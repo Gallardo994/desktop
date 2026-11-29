@@ -25,6 +25,8 @@ import classNames from 'classnames'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
 import { enableAccessibleListToolTips } from '../../lib/feature-flag'
+import { ICommitGraphRow } from '../../lib/git/commit-graph'
+import { CommitGraphCell } from './commit-graph-cell'
 import { TooltippedContent } from '../lib/tooltipped-content'
 import { formatDate } from '../../lib/format-date'
 
@@ -50,6 +52,7 @@ interface ICommitProps {
   readonly unpushedIndicatorTitle?: string
   readonly accounts: ReadonlyArray<Account>
   readonly preferAbsoluteDates: boolean
+  readonly graphRow?: ICommitGraphRow
 }
 
 interface ICommitListItemState {
@@ -152,6 +155,7 @@ export class CommitListItem extends React.PureComponent<
           onMouseLeave={this.onMouseLeave}
           onMouseUp={this.onMouseUp}
         >
+          {this.props.graphRow && <CommitGraphCell row={this.props.graphRow} />}
           <div className="info">
             <RichText
               className={summaryClassNames}

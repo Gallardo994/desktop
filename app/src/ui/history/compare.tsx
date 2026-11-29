@@ -518,6 +518,9 @@ export class CompareSidebar extends React.Component<
         keyboardReorderData={this.state.keyboardReorderData}
         accounts={this.props.accounts}
         preferAbsoluteDates={this.props.preferAbsoluteDates}
+        showCommitGraph={
+          formState.kind === HistoryTabMode.History && !isSearchActive
+        }
       />
     )
   }
