@@ -673,3 +673,47 @@ body.theme-dark #bottom-terminal-panel .terminal-pane {
     white-space: pre-wrap;
   }
 }
+
+.history-commit-search {
+  padding: 0 var(--spacing) var(--spacing);
+  background-color: var(--box-alt-background-color);
+  border-bottom: 1px solid var(--box-border-color);
+  flex-shrink: 0;
+
+  .history-commit-search-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--text-secondary-color);
+  }
+
+  .search-chips {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .search-chip {
+    padding: 1px 5px;
+    font-family: var(--font-family-monospace);
+    font-size: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--box-border-color);
+    background-color: var(--background-color);
+    color: var(--text-secondary-color);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-color);
+      border-color: var(--box-border-contrast-color);
+    }
+  }
+
+  .search-count {
+    flex-shrink: 0;
+    color: var(--text-secondary-color);
+  }
+}

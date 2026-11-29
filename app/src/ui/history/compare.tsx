@@ -34,6 +34,7 @@ import { KeyboardInsertionData } from '../lib/list'
 import { Account } from '../../models/account'
 import { Emoji } from '../../lib/emoji'
 import { formatNumber } from '../../lib/format-number'
+import { searchCommits } from '../../lib/git/search-commits'
 
 interface ICompareSidebarProps {
   readonly repository: Repository
@@ -75,6 +76,10 @@ interface ICompareSidebarState {
 
   /** Data to be reordered via keyboard */
   readonly keyboardReorderData?: KeyboardInsertionData
+  readonly commitSearchQuery: string
+  readonly commitSearchSHAs: ReadonlyArray<string> | null
+  readonly isSearchingCommits: boolean
+  readonly isSearchFocused: boolean
 }
 
 /** If we're within this many rows from the bottom, load the next history batch. */
@@ -85,6 +90,9 @@ export class CompareSidebar extends React.Component<
   ICompareSidebarState
 > {
   private textbox: TextBox | null = null
+  private searchTextbox: TextBox | null = null
+  private searchDebounceTimer: number | null = null
+  private searchRequestId = 0
   private readonly loadChangedFilesScheduler = new ThrottledScheduler(200)
   private branchList: BranchList | null = null
   private commitListRef = React.createRef<CommitList>()
@@ -94,7 +102,13 @@ export class CompareSidebar extends React.Component<
   public constructor(props: ICompareSidebarProps) {
     super(props)
 
-    this.state = { focusedBranch: null }
+    this.state = {
+      focusedBranch: null,
+      commitSearchQuery: '',
+      commitSearchSHAs: null,
+      isSearchingCommits: false,
+      isSearchFocused: false,
+    }
   }
 
   public componentWillReceiveProps(nextProps: ICompareSidebarProps) {
@@ -128,6 +142,10 @@ export class CompareSidebar extends React.Component<
   }
 
   public componentDidUpdate(prevProps: ICompareSidebarProps) {
+    if (prevProps.repository.path !== this.props.repository.path) {
+      this.clearCommitSearch()
+    }
+
     const { showBranchList } = this.props.compareState
 
     if (showBranchList === prevProps.compareState.showBranchList) {
@@ -153,6 +171,11 @@ export class CompareSidebar extends React.Component<
 
   public componentWillUnmount() {
     this.textbox = null
+    this.searchTextbox = null
+    if (this.searchDebounceTimer !== null) {
+      window.clearTimeout(this.searchDebounceTimer)
+    }
+    this.searchRequestId++
 
     // by hiding the branch list here when the component is torn down
     // we ensure any ahead/behind computation work is discarded
@@ -162,8 +185,11 @@ export class CompareSidebar extends React.Component<
   }
 
   public render() {
-    const { branches, filterText, showBranchList } = this.props.compareState
+    const { branches, filterText, showBranchList, formState } =
+      this.props.compareState
     const placeholderText = getPlaceholderText(this.props.compareState)
+    const showCommitSearch =
+      !showBranchList && formState.kind === HistoryTabMode.History
 
     return (
       <div id="compare-view" role="tabpanel" aria-labelledby="history-tab">
@@ -182,8 +208,162 @@ export class CompareSidebar extends React.Component<
             onSearchCleared={this.handleEscape}
           />
         </div>
+        {showCommitSearch && this.renderCommitSearchBar()}
 
         {showBranchList ? this.renderFilterList() : this.renderCommits()}
+      </div>
+    )
+  }
+
+  private onSearchTextboxRef = (textbox: TextBox | null) => {
+    this.searchTextbox = textbox
+  }
+
+  private clearCommitSearch = () => {
+    if (this.searchDebounceTimer !== null) {
+      window.clearTimeout(this.searchDebounceTimer)
+      this.searchDebounceTimer = null
+    }
+    this.searchRequestId++
+    this.setState({
+      commitSearchQuery: '',
+      commitSearchSHAs: null,
+      isSearchingCommits: false,
+    })
+  }
+
+  private onCommitSearchChanged = (value: string) => {
+    this.setState({ commitSearchQuery: value })
+
+    if (this.searchDebounceTimer !== null) {
+      window.clearTimeout(this.searchDebounceTimer)
+      this.searchDebounceTimer = null
+    }
+
+    const trimmed = value.trim()
+    if (trimmed.length === 0) {
+      this.searchRequestId++
+      this.setState({
+        commitSearchSHAs: null,
+        isSearchingCommits: false,
+      })
+      return
+    }
+
+    const requestId = ++this.searchRequestId
+    this.setState({ isSearchingCommits: true })
+
+    this.searchDebounceTimer = window.setTimeout(async () => {
+      const repo = this.props.repository
+      const commits = await searchCommits(repo, trimmed, 200)
+      if (
+        requestId !== this.searchRequestId ||
+        this.props.repository.path !== repo.path
+      ) {
+        return
+      }
+      for (const commit of commits) {
+        this.props.commitLookup.set(commit.sha, commit)
+      }
+      this.setState({
+        commitSearchSHAs: commits.map(c => c.sha),
+        isSearchingCommits: false,
+      })
+    }, 250)
+  }
+
+  private onCommitSearchKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      this.clearCommitSearch()
+      this.searchTextbox?.blur()
+    }
+  }
+
+  private insertSearchPrefix = (prefix: string) => {
+    const current = this.state.commitSearchQuery
+    const separator =
+      current.length > 0 && !current.endsWith(' ') ? ' ' : ''
+    const next = `${current}${separator}${prefix}`
+    this.onCommitSearchChanged(next)
+    this.searchTextbox?.focus()
+  }
+
+  private renderCommitSearchBar() {
+    const {
+      commitSearchQuery,
+      commitSearchSHAs,
+      isSearchingCommits,
+      isSearchFocused,
+    } = this.state
+    const isActive = commitSearchQuery.trim().length > 0
+
+    return (
+      <div className="history-commit-search">
+        <FancyTextBox
+          ariaLabel="Search commits"
+          symbol={octicons.search}
+          displayClearButton={true}
+          placeholder="Search commits (author:, path:, code:)"
+          value={commitSearchQuery}
+          onRef={this.onSearchTextboxRef}
+          onValueChanged={this.onCommitSearchChanged}
+          onKeyDown={this.onCommitSearchKeyDown}
+          onSearchCleared={this.clearCommitSearch}
+          onFocus={() => this.setState({ isSearchFocused: true })}
+          onBlur={() => this.setState({ isSearchFocused: false })}
+        />
+        {(isActive || isSearchFocused) && (
+          <div className="history-commit-search-meta">
+            <div className="search-chips">
+              <button
+                type="button"
+                className="search-chip"
+                onMouseDown={e => {
+                  e.preventDefault()
+                  this.insertSearchPrefix('author:')
+                }}
+              >
+                author:
+              </button>
+              <button
+                type="button"
+                className="search-chip"
+                onMouseDown={e => {
+                  e.preventDefault()
+                  this.insertSearchPrefix('path:')
+                }}
+              >
+                path:
+              </button>
+              <button
+                type="button"
+                className="search-chip"
+                onMouseDown={e => {
+                  e.preventDefault()
+                  this.insertSearchPrefix('code:')
+                }}
+              >
+                code:
+              </button>
+            </div>
+            {isActive && (
+              <span className="search-count">
+                {isSearchingCommits
+                  ? 'Searching…'
+                  : commitSearchSHAs !== null
+                  ? commitSearchSHAs.length >= 200
+                    ? '200+ matches'
+                    : `${commitSearchSHAs.length} ${
+                        commitSearchSHAs.length === 1 ? 'match' : 'matches'
+                      }`
+                  : ''}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     )
   }
@@ -219,9 +399,22 @@ export class CompareSidebar extends React.Component<
 
   private renderCommitList() {
     const { formState, commitSHAs } = this.props.compareState
+    const { commitSearchQuery, commitSearchSHAs, isSearchingCommits } =
+      this.state
+    const isSearchActive =
+      formState.kind === HistoryTabMode.History &&
+      commitSearchQuery.trim().length > 0
+    const visibleCommitSHAs =
+      isSearchActive && commitSearchSHAs !== null
+        ? commitSearchSHAs
+        : commitSHAs
 
     let emptyListMessage: string | JSX.Element
-    if (formState.kind === HistoryTabMode.History) {
+    if (isSearchActive) {
+      emptyListMessage = isSearchingCommits
+        ? 'Searching commits…'
+        : 'No matching commits'
+    } else if (formState.kind === HistoryTabMode.History) {
       emptyListMessage = 'No history'
     } else {
       const currentlyComparedBranchName = formState.comparisonBranch.name
@@ -246,15 +439,23 @@ export class CompareSidebar extends React.Component<
         gitHubRepository={this.props.repository.gitHubRepository}
         isLocalRepository={this.props.isLocalRepository}
         commitLookup={this.props.commitLookup}
-        commitSHAs={commitSHAs}
+        commitSHAs={visibleCommitSHAs}
         selectedSHAs={this.props.selectedCommitShas}
         shasToHighlight={this.props.shasToHighlight}
         localCommitSHAs={this.props.localCommitSHAs}
-        canResetToCommits={formState.kind === HistoryTabMode.History}
-        canUndoCommits={formState.kind === HistoryTabMode.History}
-        canAmendCommits={formState.kind === HistoryTabMode.History}
+        canResetToCommits={
+          formState.kind === HistoryTabMode.History && !isSearchActive
+        }
+        canUndoCommits={
+          formState.kind === HistoryTabMode.History && !isSearchActive
+        }
+        canAmendCommits={
+          formState.kind === HistoryTabMode.History && !isSearchActive
+        }
         emoji={this.props.emoji}
-        reorderingEnabled={formState.kind === HistoryTabMode.History}
+        reorderingEnabled={
+          formState.kind === HistoryTabMode.History && !isSearchActive
+        }
         onViewCommitOnGitHub={this.props.onViewCommitOnGitHub}
         onUndoCommit={this.onUndoCommit}
         onResetToCommit={this.onResetToCommit}
@@ -281,8 +482,12 @@ export class CompareSidebar extends React.Component<
         tagsToPush={this.props.tagsToPush ?? []}
         onRenderCommitDragElement={this.onRenderCommitDragElement}
         onRemoveCommitDragElement={this.onRemoveCommitDragElement}
-        disableReordering={formState.kind === HistoryTabMode.Compare}
-        disableSquashing={formState.kind === HistoryTabMode.Compare}
+        disableReordering={
+          formState.kind === HistoryTabMode.Compare || isSearchActive
+        }
+        disableSquashing={
+          formState.kind === HistoryTabMode.Compare || isSearchActive
+        }
         isMultiCommitOperationInProgress={
           this.props.isMultiCommitOperationInProgress
         }
@@ -524,9 +729,10 @@ export class CompareSidebar extends React.Component<
     const compareState = this.props.compareState
     const formState = compareState.formState
 
-    if (formState.kind === HistoryTabMode.Compare) {
-      // as the app is currently comparing the current branch to some other
-      // branch, everything needed should be loaded
+    if (
+      formState.kind === HistoryTabMode.Compare ||
+      this.state.commitSearchQuery.trim().length > 0
+    ) {
       return
     }
 
