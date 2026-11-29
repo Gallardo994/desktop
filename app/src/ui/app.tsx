@@ -3464,8 +3464,16 @@ export class App extends React.Component<IAppProps, IAppState> {
         dispatcher={this.props.dispatcher}
         onToggleTerminal={() => this.bottomTerminalRef.current?.toggle()}
         onOpenBottomTab={tab => this.bottomTerminalRef.current?.openTab(tab)}
-        onOpenInExternalEditor={this.onOpenInExternalEditor}
-        onRevealRepository={this.showRepository}
+        onOpenInExternalEditor={() => {
+          if (currentRepository) {
+            this.onOpenInExternalEditor(currentRepository.path)
+          }
+        }}
+        onRevealRepository={() => {
+          if (currentRepository) {
+            this.showRepository(currentRepository)
+          }
+        }}
       />
     )
   }
