@@ -43,6 +43,8 @@ function enableBetaFeatures(): boolean {
  * Otherwise, including in production and test release-channel builds, the
  * account must have the given remote flag.
  */
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+//@ts-ignore
 function enableProductionWithRemoteFlag(
   account: Account,
   flag: string
@@ -112,8 +114,7 @@ export function enableImagePreviewsForDDSFiles(): boolean {
  * `desktop_copilot_assisted_commits` flag. Beta and development builds and
  * builds with preview features enabled do not.
  */
-export const enableCopilotAssistedCommit = (account: Account) =>
-  enableProductionWithRemoteFlag(account, 'desktop_copilot_assisted_commits')
+export const enableCopilotAssistedCommit = (account: Account) => false
 
 export function enableAccessibleListToolTips(): boolean {
   return enableBetaFeatures()

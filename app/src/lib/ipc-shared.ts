@@ -93,6 +93,11 @@ export type RequestChannels = {
   'show-installing-update': () => void
   'install-windows-cli': () => void
   'uninstall-windows-cli': () => void
+  'terminal-write': (sessionId: string, data: string) => void
+  'terminal-resize': (sessionId: string, cols: number, rows: number) => void
+  'terminal-kill': (sessionId: string) => void
+  'terminal-data': (sessionId: string, data: string) => void
+  'terminal-exit': (sessionId: string, exitCode: number) => void
 }
 
 /**
@@ -143,4 +148,10 @@ export type RequestResponseChannels = {
   ) => Promise<string | null>
   'get-notifications-permission': () => Promise<DesktopNotificationPermission>
   'request-notifications-permission': () => Promise<boolean>
+  'terminal-spawn': (
+    sessionId: string,
+    cwd: string,
+    cols: number,
+    rows: number
+  ) => Promise<{ ok: boolean; error?: string }>
 }

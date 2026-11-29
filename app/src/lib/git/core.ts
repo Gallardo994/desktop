@@ -27,6 +27,7 @@ import {
   withoutRepositoryGitAccess,
   verifyRepositoryGitSpawnFence,
 } from './repository-operation'
+import { gitCommandLogStore } from './command-log'
 
 export const isMaxBufferExceededError = (
   error: unknown
@@ -315,6 +316,14 @@ export async function git(
     withGitExecutionEnvironment(
       async env => {
         const commandName = `${name}: git ${args.join(' ')}`
+        const startTime = Date.now()
+        const logEntryId = gitCommandLogStore.recordStart(
+          name,
+          args,
+          path,
+          isReadOnlyGitCommand(args),
+          Boolean(opts.isBackgroundTask)
+        )
         const result = await GitPerf.measure(commandName, () => {
           verifyRepositoryGitSpawnFence()
           return exec(args, path, {
@@ -331,6 +340,13 @@ export async function git(
             },
           })
         }).catch(err => {
+          gitCommandLogStore.recordFinish(
+            logEntryId,
+            'error',
+            undefined,
+            Date.now() - startTime,
+            err instanceof Error ? err.message : String(err)
+          )
           // If this is an exception thrown by Node.js (as opposed to
           // dugite) let's keep the salient details but include the name of
           // the operation.
@@ -387,9 +403,27 @@ export async function git(
           acceptableError = opts.expectedErrors.has(gitError)
         }
 
+        const durationMs = Date.now() - startTime
+        const terminalOutput = terminalChunks.join('')
+
         if ((gitError !== null && acceptableError) || acceptableExitCode) {
+          gitCommandLogStore.recordFinish(
+            logEntryId,
+            'success',
+            exitCode,
+            durationMs,
+            terminalOutput
+          )
           return gitResult
         }
+
+        gitCommandLogStore.recordFinish(
+          logEntryId,
+          'error',
+          exitCode,
+          durationMs,
+          terminalOutput
+        )
 
         // The caller should either handle this error, or expect that exit code.
         const errorMessage = new Array<string>()
@@ -398,8 +432,6 @@ export async function git(
             ' '
           )}\` exited with an unexpected code: ${exitCode}.`
         )
-
-        const terminalOutput = terminalChunks.join('')
 
         if (terminalOutput.length > 0) {
           // Leave even less of the combined output in the log
