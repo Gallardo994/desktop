@@ -1,5 +1,9 @@
 import * as React from 'react'
 import { writeClipboardText } from '../main-process-proxy'
+import {
+  formatPathSearchQuery,
+  requestHistorySearch,
+} from '../../lib/fork-actions'
 import * as Path from 'path'
 
 import { Repository } from '../../models/repository'
@@ -417,6 +421,11 @@ export class SelectedCommits extends React.Component<
         label: OpenWithDefaultProgramLabel,
         action: () => this.onOpenItem(file.path),
         enabled: isSafeExtension && fileExistsOnDisk,
+      },
+      { type: 'separator' },
+      {
+        label: 'Show File History',
+        action: () => requestHistorySearch(formatPathSearchQuery(file.path)),
       },
       { type: 'separator' },
       {
