@@ -73,7 +73,12 @@ export function parseCommitSearchQuery(raw: string): IParsedCommitSearchQuery {
         continue
       }
 
-      if (key === 'author' || key === 'by' || key === 'user') {
+      if (
+        key === 'author' ||
+        key === 'by' ||
+        key === 'user' ||
+        key === 'from'
+      ) {
         authors.push(value)
         continue
       }
