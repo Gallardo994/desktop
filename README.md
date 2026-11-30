@@ -1,5 +1,5 @@
 > [!NOTE]
-> **AI-Built Personal Fork Disclaimer:** All modifications and added features in this fork (on top of upstream `desktop/desktop`) were designed, written, and maintained **entirely by AI**. Review the diff and build at your own discretion.
+> **AI-Built Personal Fork Disclaimer:** All modifications and added features in this fork (on top of upstream `desktop/desktop`) were designed, written, and maintained **entirely by AI**. It is built and tested **only on macOS (Apple Silicon)** and is not guaranteed to build or work on Windows or Linux. Review the diff and build at your own discretion.
 
 ## Fork Features
 
