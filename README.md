@@ -1,3 +1,43 @@
+> [!NOTE]
+> **AI-Built Personal Fork Disclaimer:** All modifications and added features in this fork (on top of upstream `desktop/desktop`) were designed, written, and maintained **entirely by AI**. Review the diff and build at your own discretion.
+
+## Fork Features
+
+Everything below is implemented on branch `feat/bottom-terminal` in isolated modules with minimal hooks into upstream GitHub Desktop so rebasing upstream updates stays clean:
+
+- **Toggleable Bottom Drawer (`Ctrl+` `` ` `` / View → Toggle Terminal)** with 4 tabs:
+  - **Git Commands** — live log of every `git` command GitHub Desktop executes (timestamp, repo badge, exit code, duration, expandable stdout/stderr, `Hide background` / `Mutations only` / text filters, one-click Copy).
+  - **Terminal** — per-repo persistent interactive shell (`node-pty` + `@xterm/xterm` + `@xterm/addon-fit`) that preserves each repository's cwd, scrollback, and running processes when switching repos, and auto-refreshes repository state after commands run.
+  - **Stashes** — multi-stash manager (`git stash list`) supporting named stashes with optional `--include-untracked`, color-coded diff/stat preview, **Apply**, **Pop**, and two-step confirmed **Drop**.
+  - **Reflog** — live `git reflog` browser with text filter, expandable commit details (`git show --stat --format=fuller`), Copy SHA, and two-step confirmed **Reset --soft** and **Checkout**.
+- **History Commit Search** — search commits directly in the History sidebar using combinable filters: `author:` / `from:` / `by:` / `user:` / `@name`, `path:` / `file:` / `in:`, `code:` (pickaxe `-S`), `since:` / `until:`, SHA lookup, and plain-text message search.
+- **Show File History** — right-click any file in **Changes** or **History** → **Show File History** to jump straight to all commits touching that file.
+- **File Blame / Annotate Viewer** — right-click any file in **Changes** or **History** → **Blame / Annotate File** for grouped line-by-line blame with search/filter and clickable SHAs that jump to the commit in History.
+- **Quick Actions Palette (Double-tap `⌘`)** — double-tap `Cmd` anywhere to fuzzy-search and run Git actions, switch repositories, checkout branches, copy current branch name, or jump to any bottom drawer tab.
+- **Copy / Save / Apply `.patch`** — right-click any commit in **History** → **Copy Patch** / **Save as .patch…**, plus working-tree diff patch export and **Apply .patch file…** in Quick Actions.
+- **Stale / `[gone]` Branch Cleanup** — open via `⌘⌘` → **Clean up stale / [gone] branches…** to bulk-delete local branches whose upstream is `[gone]` or already merged into `HEAD` (protects current branch and `main`/`master`/`develop`/`development`).
+- **Commit Graph Rails** — colored SVG branch/merge rails rendered alongside commits in the **History** list.
+- **Copilot & GitHub.com Upsell Stripping** — disables Copilot commit features/menus/Settings tab and hides the "Publish your repository to GitHub" prompt on local repos.
+
+### Building This Fork Yourself (macOS)
+
+Requires **Node.js >= 22.12** and **npm >= 11.17**.
+
+```bash
+git clone -b feat/bottom-terminal https://github.com/Gallardo994/desktop.git desktop
+cd desktop
+npm install
+npm run build:prod
+
+# Ensure node-pty's macOS spawn-helper is executable:
+chmod +x "dist/GitHub Desktop-darwin-arm64/GitHub Desktop.app/Contents/Resources/app/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper"
+
+# Launch (reads your existing ~/Library/Application Support/GitHub Desktop settings):
+open "dist/GitHub Desktop-darwin-arm64/GitHub Desktop.app"
+```
+
+---
+
 # [GitHub Desktop](https://desktop.github.com)
 
 [GitHub Desktop](https://desktop.github.com/) is an open-source [Electron](https://www.electronjs.org/)-based
