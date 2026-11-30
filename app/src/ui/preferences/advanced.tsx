@@ -4,6 +4,10 @@ import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { LinkButton } from '../lib/link-button'
 import { SamplesURL } from '../../lib/stats'
 import { isWindowsOpenSSHAvailable } from '../../lib/ssh/ssh'
+import {
+  getSkipTrashOnDiscard,
+  setSkipTrashOnDiscard,
+} from '../../lib/fork-actions'
 
 interface IAdvancedPreferencesProps {
   readonly useWindowsOpenSSH: boolean
@@ -20,6 +24,7 @@ interface IAdvancedPreferencesState {
   readonly optOutOfUsageTracking: boolean
   readonly canUseWindowsSSH: boolean
   readonly useExternalCredentialHelper: boolean
+  readonly skipTrashOnDiscard: boolean
 }
 
 export class Advanced extends React.Component<
@@ -33,6 +38,7 @@ export class Advanced extends React.Component<
       optOutOfUsageTracking: this.props.optOutOfUsageTracking,
       canUseWindowsSSH: false,
       useExternalCredentialHelper: this.props.useExternalCredentialHelper,
+      skipTrashOnDiscard: getSkipTrashOnDiscard(),
     }
   }
 
@@ -72,6 +78,14 @@ export class Advanced extends React.Component<
     event: React.FormEvent<HTMLInputElement>
   ) => {
     this.props.onUseWindowsOpenSSHChanged(event.currentTarget.checked)
+  }
+
+  private onSkipTrashOnDiscardChanged = (
+    event: React.FormEvent<HTMLInputElement>
+  ) => {
+    const value = event.currentTarget.checked
+    setSkipTrashOnDiscard(value)
+    this.setState({ skipTrashOnDiscard: value })
   }
 
   private reportDesktopUsageLabel() {
@@ -147,6 +161,29 @@ export class Advanced extends React.Component<
               </LinkButton>{' '}
               for private repositories outside of GitHub.com. This feature is
               experimental and subject to change.
+            </p>
+          </div>
+        </div>
+        <div className="advanced-section">
+          <h2>Discarding changes</h2>
+          <Checkbox
+            label="Skip Trash when discarding file changes"
+            value={
+              this.state.skipTrashOnDiscard
+                ? CheckboxValue.On
+                : CheckboxValue.Off
+            }
+            onChange={this.onSkipTrashOnDiscardChanged}
+            ariaDescribedBy="skip-trash-on-discard-description"
+          />
+          <div
+            id="skip-trash-on-discard-description"
+            className="settings-description"
+          >
+            <p>
+              Reset modified files and delete untracked files directly without
+              moving them to the Trash. Faster on large repositories, but
+              discarded changes cannot be restored from the Trash.
             </p>
           </div>
         </div>

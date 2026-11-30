@@ -15,7 +15,11 @@ import {
   copyWorkingTreePatch,
   saveWorkingTreePatch,
 } from '../../lib/git/patch-actions'
-import { requestBranchCleanup } from '../../lib/fork-actions'
+import {
+  getSkipTrashOnDiscard,
+  requestBranchCleanup,
+  setSkipTrashOnDiscard,
+} from '../../lib/fork-actions'
 
 export interface IQuickActionItem {
   readonly id: string
@@ -311,6 +315,17 @@ export class QuickActionsPalette extends React.Component<
         category: 'Action',
         label: 'Open Reflog viewer',
         run: () => onOpenBottomTab('reflog'),
+      },
+      {
+        id: 'action:toggle-skip-trash',
+        category: 'Action',
+        label: getSkipTrashOnDiscard()
+          ? 'Disable Skip Trash on Discard'
+          : 'Enable Skip Trash on Discard',
+        detail: getSkipTrashOnDiscard()
+          ? 'Currently skipping Trash'
+          : 'Currently moving to Trash',
+        run: () => setSkipTrashOnDiscard(!getSkipTrashOnDiscard()),
       }
     )
 
