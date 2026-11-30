@@ -76,3 +76,21 @@ export function subscribeBranchCleanup(
     branchCleanupListeners.delete(listener)
   }
 }
+
+const SKIP_TRASH_ON_DISCARD_KEY = 'skip-trash-on-discard'
+
+export function getSkipTrashOnDiscard(): boolean {
+  try {
+    return localStorage.getItem(SKIP_TRASH_ON_DISCARD_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export function setSkipTrashOnDiscard(skip: boolean): void {
+  try {
+    localStorage.setItem(SKIP_TRASH_ON_DISCARD_KEY, String(skip))
+  } catch {
+    return
+  }
+}

@@ -8,6 +8,7 @@ import { PathText } from '../lib/path-text'
 import { Checkbox, CheckboxValue } from '../lib/checkbox'
 import { TrashNameLabel } from '../lib/context-menu'
 import { OkCancelButtonGroup } from '../dialog/ok-cancel-button-group'
+import { getSkipTrashOnDiscard } from '../../lib/fork-actions'
 
 interface IDiscardChangesProps {
   readonly repository: Repository
@@ -90,8 +91,9 @@ export class DiscardChanges extends React.Component<
         <DialogContent>
           {this.renderFileList()}
           <p id="discard-changes-confirmation-message">
-            Changes can be restored by retrieving them from the {TrashNameLabel}
-            .
+            {getSkipTrashOnDiscard()
+              ? `Skip ${TrashNameLabel} is enabled — discarded changes will be deleted permanently.`
+              : `Changes can be restored by retrieving them from the ${TrashNameLabel}.`}
           </p>
           {this.renderConfirmDiscardChanges()}
         </DialogContent>

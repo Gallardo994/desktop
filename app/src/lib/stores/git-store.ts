@@ -97,6 +97,7 @@ import { getTagsToPush, storeTagsToPush } from './helpers/tags-to-push-storage'
 import { DiffSelection, ITextDiff } from '../../models/diff'
 import { getDefaultBranch } from '../helpers/default-branch'
 import { rm, stat } from 'fs/promises'
+import { getSkipTrashOnDiscard } from '../fork-actions'
 import { findForkedRemotesToPrune } from './helpers/find-forked-remotes-to-prune'
 import { findDefaultBranch } from '../find-default-branch'
 import {
@@ -1698,11 +1699,13 @@ export class GitStore extends BaseStore {
 
     const submodules = await listSubmodules(this.repository)
 
+    const shouldMoveToTrash = moveToTrash && !getSkipTrashOnDiscard()
+
     for (const file of files) {
       const foundSubmodule = submodules.some(s => s.path === file.path)
 
       if (file.status.kind !== AppFileStatusKind.Deleted && !foundSubmodule) {
-        if (moveToTrash) {
+        if (shouldMoveToTrash) {
           try {
             await this.shell.moveItemToTrash(
               Path.resolve(this.repository.path, file.path)
@@ -1712,19 +1715,19 @@ export class GitStore extends BaseStore {
               throw new DiscardChangesError(e, this.repository, files)
             }
 
-            // The user has received the confirmation dialog in past and has
-            // chosen to always discard the changes permanently if trash failes.
-            // We need to remove the file manually.
             if (file.status.kind === AppFileStatusKind.Untracked) {
-              await rm(Path.join(this.repository.path, file.path))
+              await rm(Path.join(this.repository.path, file.path), {
+                recursive: true,
+                force: true,
+              })
             }
           }
-        } else if (moveToTrash === false) {
-          // The user has received the confirmation dialog and has chosen to
-          // discard the changes permanently. We need to remove the file
-          // manually.
+        } else {
           if (file.status.kind === AppFileStatusKind.Untracked) {
-            await rm(Path.join(this.repository.path, file.path))
+            await rm(Path.join(this.repository.path, file.path), {
+              recursive: true,
+              force: true,
+            })
           }
         }
       }

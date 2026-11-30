@@ -17,6 +17,7 @@ Everything below is implemented on branch `custom` in isolated modules with mini
 - **Copy / Save / Apply `.patch`** — right-click any commit in **History** → **Copy Patch** / **Save as .patch…**, plus working-tree diff patch export and **Apply .patch file…** in Quick Actions.
 - **Stale / `[gone]` Branch Cleanup** — open via `⌘⌘` → **Clean up stale / [gone] branches…** to bulk-delete local branches whose upstream is `[gone]` or already merged into `HEAD` (protects current branch and `main`/`master`/`develop`/`development`).
 - **Commit Graph Rails** — colored SVG branch/merge rails rendered alongside commits in the **History** list.
+- **Skip Trash on Discard** — opt-in setting under **Settings → Advanced** (and toggleable via `⌘⌘` Quick Actions) to reset modified files and delete untracked files directly without moving them to the Trash.
 - **Copilot & GitHub.com Upsell Stripping** — disables Copilot commit features/menus/Settings tab and hides the "Publish your repository to GitHub" prompt on local repos.
 
 ### Building This Fork Yourself (macOS)
