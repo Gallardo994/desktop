@@ -25,10 +25,7 @@
     "keytar": true,
     "node-pty": true,
     "registry-js": true,
-    "windows-argv-parser": true,
-    "file:/Users/igor/GitHub/desktop/vendor/desktop-notifications": true,
-    "file:/Users/igor/GitHub/desktop/vendor/desktop-trampoline": true,
-    "file:/Users/igor/GitHub/desktop/vendor/windows-argv-parser": true
+    "windows-argv-parser": true
   },
   "dependencies": {
     "@floating-ui/react-dom": "^2.1.2",

@@ -181,7 +181,7 @@
   },
   "allowScripts": {
     "esbuild@0.25.1": true,
-    "file:/Users/igor/GitHub/desktop/vendor/printenvz": true,
+    "printenvz": true,
     "process-proxy@0.6.0": true
   }
 }
