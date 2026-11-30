@@ -3,7 +3,7 @@
 
 ## Fork Features
 
-Everything below is implemented on branch `feat/bottom-terminal` in isolated modules with minimal hooks into upstream GitHub Desktop so rebasing upstream updates stays clean:
+Everything below is implemented on branch `custom` in isolated modules with minimal hooks into upstream GitHub Desktop so rebasing upstream updates stays clean:
 
 - **Toggleable Bottom Drawer (`Ctrl+` `` ` `` / View → Toggle Terminal)** with 4 tabs:
   - **Git Commands** — live log of every `git` command GitHub Desktop executes (timestamp, repo badge, exit code, duration, expandable stdout/stderr, `Hide background` / `Mutations only` / text filters, one-click Copy).
@@ -24,7 +24,7 @@ Everything below is implemented on branch `feat/bottom-terminal` in isolated mod
 Requires **Node.js >= 22.12** and **npm >= 11.17**.
 
 ```bash
-git clone -b feat/bottom-terminal https://github.com/Gallardo994/desktop.git desktop
+git clone -b custom https://github.com/Gallardo994/desktop.git desktop
 cd desktop
 npm install
 npm run build:prod
