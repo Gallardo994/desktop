@@ -20,19 +20,22 @@ interface ILane {
   readonly color: number
 }
 
-const DEFAULT_MAX_LANES = 7
-const MIN_LANES = 4
-const ABSOLUTE_MAX_LANES = 24
+const DEFAULT_MAX_LANES = 4
+const MIN_LANES = 3
+const ABSOLUTE_MAX_LANES = 16
 const LANE_WIDTH_PX = 12
 
 export function computeMaxGraphLanes(listWidth: number): number {
   if (!Number.isFinite(listWidth) || listWidth <= 0) {
     return DEFAULT_MAX_LANES
   }
-  const availableGraphPx = Math.max(48, Math.floor((listWidth - 190) * 0.6))
+  const availableGraphPx = Math.max(36, Math.floor((listWidth - 260) * 0.45))
   return Math.max(
     MIN_LANES,
-    Math.min(ABSOLUTE_MAX_LANES, Math.floor((availableGraphPx - 6) / LANE_WIDTH_PX))
+    Math.min(
+      ABSOLUTE_MAX_LANES,
+      Math.floor((availableGraphPx - 6) / LANE_WIDTH_PX)
+    )
   )
 }
 
