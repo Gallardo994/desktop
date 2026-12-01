@@ -2,7 +2,10 @@ import * as React from 'react'
 import memoize from 'memoize-one'
 import { GitHubRepository } from '../../models/github-repository'
 import { Commit, CommitOneLine } from '../../models/commit'
-import { computeCommitGraph } from '../../lib/git/commit-graph'
+import {
+  computeCommitGraph,
+  computeMaxGraphLanes,
+} from '../../lib/git/commit-graph'
 import { CommitListItem } from './commit-list-item'
 import { KeyboardInsertionData, List } from '../lib/list'
 import { arrayEquals } from '../../lib/equality'
@@ -204,6 +207,7 @@ interface ICommitListState {
    * process.
    */
   readonly reorderingMessage: string
+  readonly maxGraphLanes: number
 }
 
 /** A component which displays the list of commits. */
@@ -219,6 +223,8 @@ export class CommitList extends React.Component<
 
   private containerRef = React.createRef<HTMLDivElement>()
   private listRef = React.createRef<List>()
+  private resizeObserver: ResizeObserver | null = null
+  private observedContainer: HTMLDivElement | null = null
 
   // This function is debounced to avoid updating the aria live region too
   // frequently on every key press.
@@ -257,13 +263,49 @@ export class CommitList extends React.Component<
   public constructor(props: ICommitListProps) {
     super(props)
 
-    this.state = { reorderingMessage: '' }
+    this.state = { reorderingMessage: '', maxGraphLanes: 7 }
+  }
+
+  public componentDidMount() {
+    this.observeContainerWidth()
   }
 
   public componentDidUpdate(prevProps: ICommitListProps) {
     if (this.props.keyboardReorderData !== prevProps.keyboardReorderData) {
       this.updateKeyboardReorderingMessage(null)
     }
+    this.observeContainerWidth()
+  }
+
+  public componentWillUnmount() {
+    this.resizeObserver?.disconnect()
+    this.resizeObserver = null
+    this.observedContainer = null
+  }
+
+  private observeContainerWidth() {
+    const el = this.containerRef.current
+    if (el === this.observedContainer) {
+      return
+    }
+    this.resizeObserver?.disconnect()
+    this.observedContainer = el
+    if (!el) {
+      return
+    }
+    const updateFromWidth = (width: number) => {
+      const nextMax = computeMaxGraphLanes(width)
+      if (nextMax !== this.state.maxGraphLanes) {
+        this.setState({ maxGraphLanes: nextMax })
+      }
+    }
+    updateFromWidth(el.clientWidth)
+    this.resizeObserver = new ResizeObserver(entries => {
+      for (const entry of entries) {
+        updateFromWidth(entry.contentRect.width)
+      }
+    })
+    this.resizeObserver.observe(el)
   }
 
   private getVisibleCommits(): ReadonlyArray<Commit> {
@@ -285,8 +327,9 @@ export class CommitList extends React.Component<
     (
       commitSHAs: ReadonlyArray<string>,
       commitLookup: Map<string, Commit>,
-      enabled: boolean
-    ) => (enabled ? computeCommitGraph(commitSHAs, commitLookup) : null)
+      enabled: boolean,
+      maxLanes: number
+    ) => (enabled ? computeCommitGraph(commitSHAs, commitLookup, maxLanes) : null)
   )
 
   private renderCommit = (row: number) => {
@@ -295,7 +338,8 @@ export class CommitList extends React.Component<
     const graphRows = this.getCommitGraph(
       this.props.commitSHAs,
       this.props.commitLookup,
-      this.props.showCommitGraph === true
+      this.props.showCommitGraph === true,
+      this.state.maxGraphLanes
     )
 
     if (commit == null) {
@@ -645,6 +689,7 @@ export class CommitList extends React.Component<
             shasToHighlight: this.props.shasToHighlight,
             preferAbsoluteDates: this.props.preferAbsoluteDates,
             isAssistedCommitRepositoryLocked,
+            maxGraphLanes: this.state.maxGraphLanes,
           }}
           setScrollTop={this.props.compareListScrollTop}
           rowCustomClassNameMap={this.getRowCustomClassMap()}

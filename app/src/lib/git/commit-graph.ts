@@ -20,12 +20,31 @@ interface ILane {
   readonly color: number
 }
 
-const MAX_LANES = 7
+const DEFAULT_MAX_LANES = 7
+const MIN_LANES = 4
+const ABSOLUTE_MAX_LANES = 24
+const LANE_WIDTH_PX = 12
+
+export function computeMaxGraphLanes(listWidth: number): number {
+  if (!Number.isFinite(listWidth) || listWidth <= 0) {
+    return DEFAULT_MAX_LANES
+  }
+  const availableGraphPx = Math.max(48, Math.floor((listWidth - 190) * 0.6))
+  return Math.max(
+    MIN_LANES,
+    Math.min(ABSOLUTE_MAX_LANES, Math.floor((availableGraphPx - 6) / LANE_WIDTH_PX))
+  )
+}
 
 export function computeCommitGraph(
   commitSHAs: ReadonlyArray<string>,
-  commitLookup: Map<string, Commit>
+  commitLookup: Map<string, Commit>,
+  maxLanes: number = DEFAULT_MAX_LANES
 ): ReadonlyArray<ICommitGraphRow> {
+  const effectiveMaxLanes = Math.max(
+    MIN_LANES,
+    Math.min(ABSOLUTE_MAX_LANES, Math.floor(maxLanes))
+  )
   const lanes: Array<ILane | null> = []
   let nextColor = 0
   const rows: ICommitGraphRow[] = []
@@ -36,12 +55,12 @@ export function computeCommitGraph(
       lanes[emptyIdx] = { sha, color }
       return emptyIdx
     }
-    if (lanes.length < MAX_LANES) {
+    if (lanes.length < effectiveMaxLanes) {
       lanes.push({ sha, color })
       return lanes.length - 1
     }
-    lanes[MAX_LANES - 1] = { sha, color }
-    return MAX_LANES - 1
+    lanes[effectiveMaxLanes - 1] = { sha, color }
+    return effectiveMaxLanes - 1
   }
 
   for (const sha of commitSHAs) {
