@@ -15,6 +15,7 @@ Everything below is implemented on branch `custom` in isolated modules with mini
 - **File Blame / Annotate Viewer** — right-click any file in **Changes** or **History** → **Blame / Annotate File** for grouped line-by-line blame with search/filter and clickable SHAs that jump to the commit in History.
 - **Quick Actions Palette (Double-tap `⌘`)** — double-tap `Cmd` anywhere to fuzzy-search and run Git actions, switch repositories, checkout branches, copy current branch name, or jump to any bottom drawer tab.
 - **Copy / Save / Apply `.patch`** — right-click any commit in **History** → **Copy Patch** / **Save as .patch…**, plus working-tree diff patch export and **Apply .patch file…** in Quick Actions.
+- **Copy Commit Name** — right-click any commit in **History** → **Copy Commit Name** (alongside **Copy SHA**) to copy the commit summary line.
 - **Stale / `[gone]` Branch Cleanup** — open via `⌘⌘` → **Clean up stale / [gone] branches…** to bulk-delete local branches whose upstream is `[gone]` or already merged into `HEAD` (protects current branch and `main`/`master`/`develop`/`development`).
 - **Commit Graph Rails** — colored SVG branch/merge rails rendered alongside commits in the **History** list.
 - **Skip Trash on Discard** — opt-in setting under **Settings → Advanced** (and toggleable via `⌘⌘` Quick Actions) to reset modified files and delete untracked files directly without moving them to the Trash.

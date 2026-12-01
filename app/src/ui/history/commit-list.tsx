@@ -922,6 +922,10 @@ export class CommitList extends React.Component<
         action: () => writeClipboardText(commit.sha),
       },
       {
+        label: __DARWIN__ ? 'Copy Commit Name' : 'Copy commit name',
+        action: () => writeClipboardText(commit.summary),
+      },
+      {
         label: 'Copy Patch',
         action: () => this.props.onCopyPatch?.(commit),
         enabled: this.props.onCopyPatch !== undefined,
