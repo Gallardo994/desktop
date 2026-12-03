@@ -66,8 +66,8 @@ export class QuickActionsPalette extends React.Component<
 > {
   private inputRef = React.createRef<HTMLInputElement>()
   private listRef = React.createRef<HTMLDivElement>()
-  private metaDownAlone = false
-  private lastMetaTapAt = 0
+  private shiftDownAlone = false
+  private lastShiftTapAt = 0
 
   public constructor(props: IQuickActionsPaletteProps) {
     super(props)
@@ -81,13 +81,13 @@ export class QuickActionsPalette extends React.Component<
   public componentDidMount(): void {
     window.addEventListener('keydown', this.onWindowKeyDown, true)
     window.addEventListener('keyup', this.onWindowKeyUp, true)
-    window.addEventListener('blur', this.resetMetaTap)
+    window.addEventListener('blur', this.resetShiftTap)
   }
 
   public componentWillUnmount(): void {
     window.removeEventListener('keydown', this.onWindowKeyDown, true)
     window.removeEventListener('keyup', this.onWindowKeyUp, true)
-    window.removeEventListener('blur', this.resetMetaTap)
+    window.removeEventListener('blur', this.resetShiftTap)
   }
 
   public open = (): void => {
@@ -100,21 +100,21 @@ export class QuickActionsPalette extends React.Component<
     this.setState({ isOpen: false, query: '', selectedIndex: 0 })
   }
 
-  private resetMetaTap = (): void => {
-    this.metaDownAlone = false
-    this.lastMetaTapAt = 0
+  private resetShiftTap = (): void => {
+    this.shiftDownAlone = false
+    this.lastShiftTapAt = 0
   }
 
   private onWindowKeyDown = (e: KeyboardEvent): void => {
-    if (e.key === 'Meta') {
+    if (e.key === 'Shift') {
       if (!e.repeat) {
-        this.metaDownAlone = !e.ctrlKey && !e.altKey && !e.shiftKey
+        this.shiftDownAlone = !e.ctrlKey && !e.altKey && !e.metaKey
       }
       return
     }
 
-    this.metaDownAlone = false
-    this.lastMetaTapAt = 0
+    this.shiftDownAlone = false
+    this.lastShiftTapAt = 0
 
     if (this.state.isOpen && e.key === 'Escape') {
       e.preventDefault()
@@ -124,15 +124,15 @@ export class QuickActionsPalette extends React.Component<
   }
 
   private onWindowKeyUp = (e: KeyboardEvent): void => {
-    if (e.key !== 'Meta') {
+    if (e.key !== 'Shift') {
       return
     }
 
-    if (this.metaDownAlone) {
+    if (this.shiftDownAlone) {
       const now = Date.now()
-      if (now - this.lastMetaTapAt <= DOUBLE_TAP_MS) {
-        this.lastMetaTapAt = 0
-        this.metaDownAlone = false
+      if (now - this.lastShiftTapAt <= DOUBLE_TAP_MS) {
+        this.lastShiftTapAt = 0
+        this.shiftDownAlone = false
         if (this.state.isOpen) {
           this.close()
         } else {
@@ -140,9 +140,9 @@ export class QuickActionsPalette extends React.Component<
         }
         return
       }
-      this.lastMetaTapAt = now
+      this.lastShiftTapAt = now
     }
-    this.metaDownAlone = false
+    this.shiftDownAlone = false
   }
 
   private buildItems(): ReadonlyArray<IQuickActionItem> {
@@ -443,7 +443,7 @@ export class QuickActionsPalette extends React.Component<
               }
               onKeyDown={e => this.onInputKeyDown(e, filtered)}
             />
-            <span className="quick-actions-hint">⌘⌘</span>
+            <span className="quick-actions-hint">⇧⇧</span>
           </div>
 
           <div className="quick-actions-list" ref={this.listRef}>
