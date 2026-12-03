@@ -826,7 +826,7 @@ export class Dispatcher {
   }
 
   private pushWithOptions(repository: Repository, options?: PushOptions) {
-    if (options !== undefined && options.forceWithLease) {
+    if (options !== undefined && (options.forceWithLease || options.force)) {
       this.dropCurrentBranchFromForcePushList(repository)
     }
 
@@ -2831,10 +2831,14 @@ export class Dispatcher {
     }
   }
 
-  public async performForcePush(repository: Repository) {
-    await this.pushWithOptions(repository, {
-      forceWithLease: true,
-    })
+  public async performForcePush(
+    repository: Repository,
+    skipLease: boolean = false
+  ) {
+    await this.pushWithOptions(
+      repository,
+      skipLease ? { force: true } : { forceWithLease: true }
+    )
 
     await this.appStore._loadStatus(repository)
   }
