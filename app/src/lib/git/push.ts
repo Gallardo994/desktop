@@ -15,6 +15,8 @@ export type PushOptions = {
    */
   readonly forceWithLease?: boolean
 
+  readonly force?: boolean
+
   /** A branch to push instead of the current branch */
   readonly branch?: Branch
 
@@ -57,7 +59,10 @@ export async function push(
   const args = ['push']
   if (!remoteBranch) {
     args.push('--set-upstream')
-  } else if (options?.forceWithLease) {
+  }
+  if (options?.force) {
+    args.push('--force')
+  } else if (options?.forceWithLease && remoteBranch) {
     args.push('--force-with-lease')
   }
 

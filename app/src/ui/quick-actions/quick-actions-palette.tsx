@@ -186,6 +186,20 @@ export class QuickActionsPalette extends React.Component<
           run: () => dispatcher.push(currentRepository),
         },
         {
+          id: 'action:force-push-with-lease',
+          category: 'Action',
+          label: 'Force push with lease',
+          detail: currentBranchName ?? currentRepository.name,
+          run: () => dispatcher.performForcePush(currentRepository),
+        },
+        {
+          id: 'action:force-push',
+          category: 'Action',
+          label: 'Force push',
+          detail: currentBranchName ?? currentRepository.name,
+          run: () => dispatcher.performForcePush(currentRepository, true),
+        },
+        {
           id: 'action:refresh',
           category: 'Action',
           label: 'Refresh repository',
