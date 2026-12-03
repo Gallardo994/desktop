@@ -45,3 +45,4 @@ export type MenuIDs =
   | 'increase-active-resizable-width'
   | 'toggle-changes-filter'
   | 'toggle-terminal'
+  | 'cherry-pick-by-sha'
