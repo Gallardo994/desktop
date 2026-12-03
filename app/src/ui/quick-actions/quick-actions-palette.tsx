@@ -18,6 +18,7 @@ import {
 import {
   getSkipTrashOnDiscard,
   requestBranchCleanup,
+  requestCherryPickBySha,
   setSkipTrashOnDiscard,
 } from '../../lib/fork-actions'
 
@@ -264,6 +265,13 @@ export class QuickActionsPalette extends React.Component<
                 }
               })
               .catch(err => dispatcher.postError(err)),
+        },
+        {
+          id: 'action:cherry-pick-by-sha',
+          category: 'Action',
+          label: 'Cherry-pick commit by SHA…',
+          detail: currentBranchName ? `into ${currentBranchName}` : undefined,
+          run: requestCherryPickBySha,
         },
         {
           id: 'action:branch-cleanup',

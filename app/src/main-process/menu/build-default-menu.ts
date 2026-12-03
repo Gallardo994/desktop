@@ -487,6 +487,13 @@ export function buildDefaultMenuTemplate({
       accelerator: 'CmdOrCtrl+Shift+E',
       click: emit('rebase-branch'),
     },
+    {
+      label: __DARWIN__
+        ? 'Cherry-pick Commit by SHA…'
+        : 'Cherry-pick commit by SHA…',
+      id: 'cherry-pick-by-sha',
+      click: emit('cherry-pick-by-sha'),
+    },
     separator,
     {
       label: __DARWIN__ ? 'Compare on GitHub' : 'Compare on &GitHub',

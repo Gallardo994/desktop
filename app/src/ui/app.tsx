@@ -230,13 +230,17 @@ import { shouldShowWorktreeDropdown } from '../lib/worktree-dropdown'
 import { isAssistedCommitRepositoryLocked } from '../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../lib/git/repository-operation'
 import { BottomTerminalPanel } from './bottom-terminal/bottom-terminal-panel'
-import { subscribeHistorySearch } from '../lib/fork-actions'
+import {
+  requestCherryPickBySha,
+  subscribeHistorySearch,
+} from '../lib/fork-actions'
 import {
   QuickActionsPalette,
   getBranchNameFromTip,
 } from './quick-actions/quick-actions-palette'
 import { FileBlameOverlay } from './file-blame/file-blame-dialog'
 import { BranchCleanupOverlay } from './branch-cleanup/branch-cleanup-dialog'
+import { CherryPickByShaOverlay } from './cherry-pick-by-sha/cherry-pick-by-sha-dialog'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -529,6 +533,8 @@ export class App extends React.Component<IAppProps, IAppState> {
       case 'rebase-branch':
         this.props.dispatcher.incrementMetric('rebaseCurrentBranchMenuCount')
         return this.showRebaseDialog()
+      case 'cherry-pick-by-sha':
+        return requestCherryPickBySha()
       case 'show-repository-settings':
         return this.showRepositorySettings()
       case 'view-repository-on-github':
@@ -3478,6 +3484,26 @@ export class App extends React.Component<IAppProps, IAppState> {
     )
   }
 
+  private renderCherryPickByShaOverlay() {
+    const selectedState = this.state.selectedState
+    const isRepo =
+      selectedState !== null && selectedState.type === SelectionType.Repository
+    const repository = isRepo ? selectedState.repository : null
+    const tip = isRepo ? selectedState.state.branchesState.tip : null
+    const currentBranch =
+      tip !== null && tip.kind === TipState.Valid ? tip.branch : null
+
+    return (
+      <CherryPickByShaOverlay
+        repository={repository}
+        currentBranch={currentBranch}
+        onCherryPick={(repo, targetBranch, commit) => {
+          this.props.dispatcher.cherryPick(repo, targetBranch, [commit], null)
+        }}
+      />
+    )
+  }
+
   private renderApp() {
     return (
       <div
@@ -3516,6 +3542,7 @@ export class App extends React.Component<IAppProps, IAppState> {
               : undefined
           }
         />
+        {this.renderCherryPickByShaOverlay()}
         {this.renderPopups()}
         {this.renderDragElement()}
       </div>

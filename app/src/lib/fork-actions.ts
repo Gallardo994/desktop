@@ -77,6 +77,25 @@ export function subscribeBranchCleanup(
   }
 }
 
+type CherryPickByShaListener = () => void
+
+const cherryPickByShaListeners = new Set<CherryPickByShaListener>()
+
+export function requestCherryPickBySha(): void {
+  for (const listener of cherryPickByShaListeners) {
+    listener()
+  }
+}
+
+export function subscribeCherryPickBySha(
+  listener: CherryPickByShaListener
+): () => void {
+  cherryPickByShaListeners.add(listener)
+  return () => {
+    cherryPickByShaListeners.delete(listener)
+  }
+}
+
 const SKIP_TRASH_ON_DISCARD_KEY = 'skip-trash-on-discard'
 
 export function getSkipTrashOnDiscard(): boolean {
