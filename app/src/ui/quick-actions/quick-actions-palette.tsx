@@ -415,9 +415,17 @@ export class QuickActionsPalette extends React.Component<
       return null
     }
 
-    const needle = this.state.query.trim().toLowerCase()
+    const trimmedQuery = this.state.query.trim()
+    const actionsOnly = trimmedQuery.startsWith('>')
+    const needle = (
+      actionsOnly ? trimmedQuery.slice(1).trim() : trimmedQuery
+    ).toLowerCase()
     const filtered = this.buildItems()
-      .filter(item => matchesQuery(item, needle))
+      .filter(
+        item =>
+          (!actionsOnly || item.category === 'Action') &&
+          matchesQuery(item, needle)
+      )
       .slice(0, 60)
 
     const clampedIndex = Math.min(
@@ -436,7 +444,7 @@ export class QuickActionsPalette extends React.Component<
               ref={this.inputRef}
               type="text"
               className="quick-actions-input"
-              placeholder="Quick Actions… (type action, branch, or repo)"
+              placeholder="Quick Actions… (action, branch, repo — prefix > for actions only)"
               value={this.state.query}
               onChange={e =>
                 this.setState({ query: e.target.value, selectedIndex: 0 })
