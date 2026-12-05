@@ -3,15 +3,12 @@ const lastSuccessfulCheckKey = 'last-successful-update-check'
 import { Emitter, Disposable } from 'event-kit'
 
 import {
-  checkForUpdates,
   isRunningUnderARM64Translation,
   onAutoUpdaterCheckingForUpdate,
   onAutoUpdaterError,
   onAutoUpdaterUpdateAvailable,
   onAutoUpdaterUpdateDownloaded,
   onAutoUpdaterUpdateNotAvailable,
-  quitAndInstallUpdate,
-  sendWillQuitSync,
 } from '../main-process-proxy'
 import { ErrorWithMetadata } from '../../lib/error-with-metadata'
 import { parseError } from '../../lib/squirrel-error-parser'
@@ -197,30 +194,11 @@ class UpdateStore {
    *                       effectively disable the staggered releases system and
    *                       attempt to retrieve the latest available deployment.
    */
-  public async checkForUpdates(inBackground: boolean, skipGuidCheck: boolean) {
-    // An update has been downloaded and the app is waiting to be restarted.
-    // Checking for updates again may result in the running app being nuked
-    // when it finds a subsequent update on Windows, or the "Quit and Update"
-    // button to crash the app if in the subsequent check, there is no update
-    // available anymore due to a disabled update.
-    if (this.status === UpdateStatus.UpdateReady) {
-      this.updatePriorityUpdateStatus()
-      return
-    }
-
-    const updatesUrl = await this.getUpdatesUrl(skipGuidCheck)
-
-    if (updatesUrl === null) {
-      return
-    }
-
-    this.userInitiatedUpdate = !inBackground
-
-    const error = await checkForUpdates(updatesUrl)
-
-    if (error !== undefined) {
-      this.emitError(error)
-    }
+  public async checkForUpdates(
+    _inBackground: boolean,
+    _skipGuidCheck: boolean
+  ) {
+    return
   }
 
   private async getUpdatesUrl(skipGuidCheck: boolean) {
@@ -262,13 +240,7 @@ class UpdateStore {
   }
 
   /** Quit and install the update. */
-  public quitAndInstallUpdate() {
-    // This is synchronous so that we can ensure the app will let itself be quit
-    // before we call the function to quit.
-    // eslint-disable-next-line no-sync
-    sendWillQuitSync()
-    quitAndInstallUpdate()
-  }
+  public quitAndInstallUpdate() {}
 
   private async updatePriorityUpdateStatus() {
     try {
