@@ -89,10 +89,7 @@ class UpdateInfo extends React.Component<IUpdateInfoProps> {
  */
 export class About extends React.Component<IAboutProps> {
   private get canCheckForUpdates() {
-    return (
-      __RELEASE_CHANNEL__ !== 'development' ||
-      this.props.allowDevelopment === true
-    )
+    return false
   }
 
   private renderUpdateButton() {
@@ -149,8 +146,8 @@ export class About extends React.Component<IAboutProps> {
     if (!this.canCheckForUpdates) {
       return (
         <p>
-          The application is currently running in development and will not
-          receive any updates.
+          Automatic updates from upstream GitHub Desktop are disabled in this
+          custom fork.
         </p>
       )
     }
