@@ -410,6 +410,7 @@ export class List extends React.Component<IListProps, IListState> {
 
   private list: HTMLDivElement | null = null
   private grid: Grid | null = null
+  private scrollTop = 0
   private readonly resizeObserver: ResizeObserver | null = null
   private updateSizeTimeoutId: NodeJS.Immediate | null = null
 
@@ -1011,6 +1012,26 @@ export class List extends React.Component<IListProps, IListState> {
     }
   }
 
+  private getTotalHeight(): number {
+    if (typeof this.props.rowHeight === 'number') {
+      return this.props.rowHeight * this.props.rowCount
+    }
+
+    let totalHeight = 0
+    for (let i = 0; i < this.props.rowCount; i++) {
+      totalHeight += this.props.rowHeight({ index: i })
+    }
+    return totalHeight
+  }
+
+  private getMaxScrollTop(height = this.state.height): number {
+    if (height === undefined || height <= 0) {
+      return 0
+    }
+
+    return Math.max(0, this.getTotalHeight() - height)
+  }
+
   public componentDidUpdate(prevProps: IListProps, prevState: IListState) {
     const { scrollToRow, setScrollTop } = this.props
     if (scrollToRow !== undefined && prevProps.scrollToRow !== scrollToRow) {
@@ -1048,6 +1069,17 @@ export class List extends React.Component<IListProps, IListState> {
         // quite the case since invalidationProps is a complex object.
         if (selectedRowChanged || invalidationPropsChanged) {
           this.grid.forceUpdate()
+        }
+      }
+
+      if (this.state.height !== undefined && this.state.height > 0) {
+        const maxScrollTop = this.getMaxScrollTop(this.state.height)
+        if (this.scrollTop > maxScrollTop) {
+          this.scrollTop = maxScrollTop
+          this.grid.scrollToPosition({
+            scrollLeft: 0,
+            scrollTop: maxScrollTop,
+          })
         }
       }
     }
@@ -1390,6 +1422,14 @@ export class List extends React.Component<IListProps, IListState> {
       'in-keyboard-insertion-mode': this.inKeyboardInsertionMode,
     })
 
+    const clampedSetScrollTop =
+      this.props.setScrollTop !== undefined && height > 0
+        ? Math.max(
+            0,
+            Math.min(this.props.setScrollTop, this.getMaxScrollTop(height))
+          )
+        : this.props.setScrollTop
+
     return (
       <FocusContainer
         className={className}
@@ -1418,7 +1458,7 @@ export class List extends React.Component<IListProps, IListState> {
             this.getFirstSelectableRowIndexPath()
           )}
           onScroll={this.onScroll}
-          scrollTop={this.props.setScrollTop}
+          scrollTop={clampedSetScrollTop}
           overscanRowCount={4}
           style={this.gridStyle}
           tabIndex={tabIndex}
@@ -1710,8 +1750,14 @@ export class List extends React.Component<IListProps, IListState> {
     scrollTop: number
     clientHeight: number
   }) => {
+    const clampedScrollTop =
+      clientHeight > 0
+        ? Math.max(0, Math.min(scrollTop, this.getMaxScrollTop(clientHeight)))
+        : scrollTop
+    this.scrollTop = clampedScrollTop
+
     if (this.props.onScroll) {
-      this.props.onScroll(scrollTop, clientHeight)
+      this.props.onScroll(clampedScrollTop, clientHeight)
     }
 
     // Set the scroll position of the fake scroll bar to that
@@ -1728,7 +1774,7 @@ export class List extends React.Component<IListProps, IListState> {
 
       this.lastScroll = 'grid'
 
-      this.fakeScroll.scrollTop = scrollTop
+      this.fakeScroll.scrollTop = clampedScrollTop
     }
 
     this.updateKeyboardInsertionElementPosition()

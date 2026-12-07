@@ -1009,21 +1009,30 @@ export class SectionList extends React.Component<
     if (!(grid instanceof HTMLElement)) {
       return
     }
-    const gridHeight = grid.getBoundingClientRect().height
+    const gridHeight =
+      grid.getBoundingClientRect().height || this.state.height || 0
 
-    const minCellOffset =
-      sectionOffset + rowOffsetInSection + rowHeight - gridHeight
-    const maxCellOffset = sectionOffset + rowOffsetInSection
+    if (gridHeight > 0) {
+      const maxScrollTop = this.getMaxScrollTop(gridHeight)
+      const currentScrollTop = Math.max(0, Math.min(scrollTop, maxScrollTop))
 
-    const newScrollTop = Math.max(
-      minCellOffset,
-      Math.min(maxCellOffset, scrollTop)
-    )
+      const minCellOffset =
+        sectionOffset + rowOffsetInSection + rowHeight - gridHeight
+      const maxCellOffset = sectionOffset + rowOffsetInSection
 
-    this.rootGrid?.scrollToPosition({
-      scrollLeft: 0,
-      scrollTop: newScrollTop,
-    })
+      const newScrollTop = Math.max(
+        0,
+        Math.min(
+          maxScrollTop,
+          Math.max(minCellOffset, Math.min(maxCellOffset, currentScrollTop))
+        )
+      )
+
+      this.rootGrid?.scrollToPosition({
+        scrollLeft: 0,
+        scrollTop: newScrollTop,
+      })
+    }
 
     if (moveFocus) {
       this.focusRow = indexPath
@@ -1035,18 +1044,13 @@ export class SectionList extends React.Component<
     const { props } = this
     const { selectedRows, scrollToRow, setScrollTop } = props
 
-    // If we have a selected row when we're about to mount
-    // we'll scroll to it immediately.
     const row = scrollToRow ?? selectedRows.at(0)
     if (row === undefined) {
       return
     }
 
-    const grid = this.grids.get(row.section)
-
-    // Prefer scrollTop position over scrollToRow
-    if (grid !== undefined && setScrollTop === undefined) {
-      grid.scrollToCell({ rowIndex: row.row, columnIndex: 0 })
+    if (setScrollTop === undefined) {
+      this.scrollRowToVisible(row, false)
     }
   }
 
@@ -1116,6 +1120,18 @@ export class SectionList extends React.Component<
             grid.forceUpdate()
           }
         }
+      }
+    }
+
+    if (this.state.height !== undefined && this.state.height > 0) {
+      const maxScrollTop = this.getMaxScrollTop(this.state.height)
+      if (this.state.scrollTop > maxScrollTop) {
+        this.rootGrid?.scrollToPosition({
+          scrollLeft: 0,
+          scrollTop: maxScrollTop,
+        })
+        this.setState({ scrollTop: maxScrollTop })
+        this.props.onScroll?.(maxScrollTop, this.state.height)
       }
     }
   }
@@ -1361,6 +1377,14 @@ export class SectionList extends React.Component<
       .slice(0, section)
       .reduce((height, _x, idx) => height + this.getSectionHeight(idx), 0)
 
+  private getMaxScrollTop(height = this.state.height): number {
+    if (height === undefined || height <= 0) {
+      return 0
+    }
+
+    return Math.max(0, this.totalHeight - height)
+  }
+
   private getSectionGridRenderer =
     (width: number, height: number) => (params: IRowRendererParams) => {
       const section = params.rowIndex
@@ -1368,10 +1392,17 @@ export class SectionList extends React.Component<
       // we select the last item from the selection array for this prop
       const sectionHeight = this.getSectionHeight(section)
       const offset = this.getSectionScrollOffset(section)
+      const maxRootScrollTop = this.getMaxScrollTop(height)
+      const effectiveScrollTop = Math.max(
+        0,
+        Math.min(this.state.scrollTop, maxRootScrollTop)
+      )
+      const gridHeight = Math.min(sectionHeight, height)
+      const maxSectionScrollTop = Math.max(0, sectionHeight - gridHeight)
 
       const relativeScrollTop = Math.max(
         0,
-        Math.min(sectionHeight, this.state.scrollTop - offset)
+        Math.min(maxSectionScrollTop, effectiveScrollTop - offset)
       )
 
       return (
@@ -1388,7 +1419,7 @@ export class SectionList extends React.Component<
           // Set the width and columnWidth to a hardcoded large value to prevent
           columnWidth={10000}
           width={10000}
-          height={Math.min(sectionHeight, height)}
+          height={gridHeight}
           columnCount={1}
           rowCount={this.props.rowCount[section]}
           rowHeight={this.getRowHeight(section)}
@@ -1472,6 +1503,13 @@ export class SectionList extends React.Component<
     // item the list itself needs to be focusable so that you can reach it with
     // keyboard navigation and select an item.
     const tabIndex = selectedRows.length > 0 ? -1 : 0
+    const clampedSetScrollTop =
+      this.props.setScrollTop !== undefined && height > 0
+        ? Math.max(
+            0,
+            Math.min(this.props.setScrollTop, this.getMaxScrollTop(height))
+          )
+        : this.props.setScrollTop
     return (
       <FocusContainer
         className="list-focus-container"
@@ -1493,7 +1531,7 @@ export class SectionList extends React.Component<
           rowHeight={this.sectionHeight}
           cellRenderer={this.getSectionGridRenderer(width, height)}
           onScroll={this.onScroll}
-          scrollTop={this.props.setScrollTop}
+          scrollTop={clampedSetScrollTop}
           overscanRowCount={4}
           style={this.gridStyle}
           tabIndex={tabIndex}
@@ -1760,8 +1798,13 @@ export class SectionList extends React.Component<
     scrollTop: number
     clientHeight: number
   }) => {
+    const clampedScrollTop =
+      clientHeight > 0
+        ? Math.max(0, Math.min(scrollTop, this.getMaxScrollTop(clientHeight)))
+        : scrollTop
+
     if (this.props.onScroll) {
-      this.props.onScroll(scrollTop, clientHeight)
+      this.props.onScroll(clampedScrollTop, clientHeight)
     }
 
     // Set the scroll position of the fake scroll bar to that
@@ -1778,10 +1821,10 @@ export class SectionList extends React.Component<
 
       this.lastScroll = 'grid'
 
-      this.fakeScroll.scrollTop = scrollTop
+      this.fakeScroll.scrollTop = clampedScrollTop
     }
 
-    this.setState({ scrollTop })
+    this.setState({ scrollTop: clampedScrollTop })
 
     // Make sure the root grid re-renders its children
     this.rootGrid?.recomputeGridSize()
