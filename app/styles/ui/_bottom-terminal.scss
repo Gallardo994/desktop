@@ -1292,6 +1292,12 @@ dialog#cherry-pick-by-sha {
   }
 }
 
+.branch-description-with-base {
+  .base-branch-origin-label {
+    opacity: 0.68;
+  }
+}
+
 .base-branch-status-pill {
   display: inline-flex;
   align-items: center;
@@ -1307,12 +1313,20 @@ dialog#cherry-pick-by-sha {
   border: 1px solid rgba(253, 214, 99, 0.35);
   color: #fdd663;
 
+  &.up-to-date {
+    padding: 2px 5px;
+    background-color: rgba(109, 213, 140, 0.12);
+    border-color: rgba(109, 213, 140, 0.3);
+    color: #6dd58c;
+  }
+
   &.has-conflicts {
     background-color: rgba(242, 139, 130, 0.16);
     border-color: rgba(242, 139, 130, 0.45);
     color: #f28b82;
   }
 
+  .base-branch-up-to-date,
   .base-branch-behind,
   .base-branch-conflict {
     display: inline-flex;
@@ -1335,6 +1349,12 @@ dialog#cherry-pick-by-sha {
   .base-branch-tooltip-clean {
     margin-top: 2px;
     opacity: 0.8;
+  }
+
+  .base-branch-tooltip-hint {
+    margin-top: 4px;
+    font-size: 10px;
+    opacity: 0.65;
   }
 
   .base-branch-tooltip-conflicts {

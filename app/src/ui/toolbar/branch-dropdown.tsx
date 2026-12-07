@@ -251,7 +251,9 @@ export class BranchDropdown extends React.Component<
     let icon: OcticonSymbol = octicons.gitBranch
     let iconClassName: string | undefined = undefined
     let title: string
-    let description = __DARWIN__ ? 'Current Branch' : 'Current branch'
+    let description: string | JSX.Element = __DARWIN__
+      ? 'Current Branch'
+      : 'Current branch'
     let canOpen = true
     let disabled =
       isAssistedCommitRepositoryLocked(changesState.assistedCommit) ||
@@ -278,6 +280,16 @@ export class BranchDropdown extends React.Component<
       description = 'Detached HEAD'
     } else if (tip.kind === TipState.Valid) {
       title = tooltip = tip.branch.name
+      if (this.state.baseBranchStatus !== null) {
+        description = (
+          <span className="branch-description-with-base">
+            <span>{__DARWIN__ ? 'Current Branch' : 'Current branch'}</span>
+            <span className="base-branch-origin-label">
+              {` · from ${this.state.baseBranchStatus.baseRefName}`}
+            </span>
+          </span>
+        )
+      }
     } else {
       return assertNever(tip, `Unknown tip state: ${tipKind}`)
     }
@@ -683,12 +695,14 @@ export class BranchDropdown extends React.Component<
     }
 
     const status = this.state.baseBranchStatus
-    if (status === null || status.behind <= 0) {
+    if (status === null) {
       return null
     }
 
-    const { behind, baseRefName, conflictCount, conflictedFiles } = status
-    const hasConflicts = conflictCount > 0
+    const { behind, ahead, baseRefName, conflictCount, conflictedFiles } =
+      status
+    const isUpToDate = behind === 0
+    const hasConflicts = behind > 0 && conflictCount > 0
     const maxListed = 8
     const shownFiles = conflictedFiles.slice(0, maxListed)
     const extraCount = conflictedFiles.length - shownFiles.length
@@ -696,8 +710,18 @@ export class BranchDropdown extends React.Component<
     const tooltip = (
       <div className="base-branch-status-tooltip">
         <div className="base-branch-tooltip-summary">
-          {behind} {behind === 1 ? 'commit' : 'commits'} behind{' '}
-          <strong>{baseRefName}</strong>
+          {isUpToDate ? (
+            <>
+              Up to date with <strong>{baseRefName}</strong>
+              {ahead > 0 &&
+                ` (${ahead} ${ahead === 1 ? 'commit' : 'commits'} ahead)`}
+            </>
+          ) : (
+            <>
+              {behind} {behind === 1 ? 'commit' : 'commits'} behind{' '}
+              <strong>{baseRefName}</strong>
+            </>
+          )}
         </div>
         {hasConflicts ? (
           <div className="base-branch-tooltip-conflicts">
@@ -712,11 +736,14 @@ export class BranchDropdown extends React.Component<
               {extraCount > 0 && <li>…and {extraCount} more</li>}
             </ul>
           </div>
-        ) : (
+        ) : !isUpToDate ? (
           <div className="base-branch-tooltip-clean">
             No merge conflicts detected
           </div>
-        )}
+        ) : null}
+        <div className="base-branch-tooltip-hint">
+          Right-click to change base branch
+        </div>
       </div>
     )
 
@@ -725,19 +752,28 @@ export class BranchDropdown extends React.Component<
         tooltip={tooltip}
         direction={TooltipDirection.SOUTH}
         className={classNames('base-branch-status-pill', {
+          'up-to-date': isUpToDate,
           'has-conflicts': hasConflicts,
         })}
         tooltipClassName="base-branch-status-tooltip-container"
       >
-        <span className="base-branch-behind">
-          <Octicon symbol={octicons.arrowDown} />
-          <span>{behind}</span>
-        </span>
-        {hasConflicts && (
-          <span className="base-branch-conflict">
-            <Octicon symbol={octicons.alert} />
-            <span>{conflictCount}</span>
+        {isUpToDate ? (
+          <span className="base-branch-up-to-date">
+            <Octicon symbol={octicons.check} />
           </span>
+        ) : (
+          <>
+            <span className="base-branch-behind">
+              <Octicon symbol={octicons.arrowDown} />
+              <span>{behind}</span>
+            </span>
+            {hasConflicts && (
+              <span className="base-branch-conflict">
+                <Octicon symbol={octicons.alert} />
+                <span>{conflictCount}</span>
+              </span>
+            )}
+          </>
         )}
       </TooltippedContent>
     )
