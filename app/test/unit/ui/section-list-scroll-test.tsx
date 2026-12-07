@@ -2,9 +2,10 @@ import assert from 'node:assert'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import * as React from 'react'
 
+import { List } from '../../../src/ui/lib/list/list'
 import { SectionList } from '../../../src/ui/lib/list/section-list'
 import { RowIndexPath } from '../../../src/ui/lib/list/list-row-index-path'
-import { render, waitFor } from '../../helpers/ui/render'
+import { fireEvent, render, waitFor } from '../../helpers/ui/render'
 
 const LIST_HEIGHT = 360
 const LIST_WIDTH = 365
@@ -94,7 +95,10 @@ afterEach(() => {
   }
 })
 
-function renderSectionList(rowCount: ReadonlyArray<number>) {
+function renderSectionList(
+  rowCount: ReadonlyArray<number>,
+  extraProps?: Partial<React.ComponentProps<typeof SectionList>>
+) {
   return render(
     <SectionList
       rowCount={rowCount}
@@ -103,6 +107,7 @@ function renderSectionList(rowCount: ReadonlyArray<number>) {
       rowRenderer={(indexPath: RowIndexPath) => (
         <div>{`row ${indexPath.section}-${indexPath.row}`}</div>
       )}
+      {...extraProps}
     />
   )
 }
@@ -140,5 +145,167 @@ describe('SectionList scrolling', () => {
         'a per-section grid was left independently scrollable (overflow-y: auto)'
       )
     }
+  })
+
+  it('renders all rows when setScrollTop exceeds the content height', async () => {
+    const { container } = renderSectionList([9], { setScrollTop: 500 })
+
+    await waitFor(() => {
+      assert.ok(
+        container.querySelector('.ReactVirtualized__Grid[role="listbox"]') !==
+          null,
+        'expected section grid to render'
+      )
+    })
+
+    for (let i = 0; i < 9; i++) {
+      assert.ok(
+        container.textContent?.includes(`row 0-${i}`),
+        `expected row 0-${i} to be rendered, got: ${container.textContent}`
+      )
+    }
+  })
+
+  it('renders all rows after shrinking from a scrolled list without a browser scroll event', async () => {
+    const scrollPositions: number[] = []
+    const { container, rerender } = renderSectionList([40], {
+      onScroll: scrollTop => scrollPositions.push(scrollTop),
+    })
+
+    await waitFor(() => {
+      assert.ok(
+        container.querySelector('.ReactVirtualized__Grid[role="listbox"]') !==
+          null,
+        'expected section grid to render'
+      )
+    })
+
+    const rootGrid = container.querySelector<HTMLElement>(
+      '.ReactVirtualized__Grid[role="presentation"]'
+    )
+    assert.ok(rootGrid !== null, 'expected root grid to exist')
+
+    rootGrid.scrollTop = 600
+    fireEvent.scroll(rootGrid)
+
+    rerender(
+      <SectionList
+        rowCount={[9]}
+        rowHeight={ROW_HEIGHT}
+        selectedRows={[]}
+        rowRenderer={(indexPath: RowIndexPath) => (
+          <div>{`row ${indexPath.section}-${indexPath.row}`}</div>
+        )}
+        onScroll={scrollTop => scrollPositions.push(scrollTop)}
+      />
+    )
+
+    await waitFor(() => {
+      for (let i = 0; i < 9; i++) {
+        assert.ok(
+          container.textContent?.includes(`row 0-${i}`),
+          `expected row 0-${i} to be rendered after shrink, got: ${container.textContent}`
+        )
+      }
+    })
+
+    assert.strictEqual(
+      scrollPositions.at(-1),
+      0,
+      'expected scrollTop to clamp back to 0'
+    )
+  })
+
+  it('clamps scroll offset to the new bottom when shrinking a still-scrollable list', async () => {
+    const { container, rerender } = renderSectionList([40])
+
+    await waitFor(() => {
+      assert.ok(
+        container.querySelector('.ReactVirtualized__Grid[role="listbox"]') !==
+          null,
+        'expected section grid to render'
+      )
+    })
+
+    const rootGrid = container.querySelector<HTMLElement>(
+      '.ReactVirtualized__Grid[role="presentation"]'
+    )
+    assert.ok(rootGrid !== null, 'expected root grid to exist')
+
+    rootGrid.scrollTop = 700
+    fireEvent.scroll(rootGrid)
+
+    rerender(
+      <SectionList
+        rowCount={[20]}
+        rowHeight={ROW_HEIGHT}
+        selectedRows={[]}
+        rowRenderer={(indexPath: RowIndexPath) => (
+          <div>{`row ${indexPath.section}-${indexPath.row}`}</div>
+        )}
+      />
+    )
+
+    await waitFor(() => {
+      for (let i = 8; i < 20; i++) {
+        assert.ok(
+          container.textContent?.includes(`row 0-${i}`),
+          `expected row 0-${i} to be rendered at clamped bottom, got: ${container.textContent}`
+        )
+      }
+    })
+  })
+
+  it('preserves a valid in-bounds setScrollTop on mount', async () => {
+    const { container } = renderSectionList([40], { setScrollTop: 500 })
+
+    await waitFor(() => {
+      assert.ok(
+        container.textContent?.includes('row 0-20'),
+        `expected scrolled row 0-20 to be rendered, got: ${container.textContent}`
+      )
+    })
+
+    assert.ok(
+      !container.textContent?.includes('row 0-0'),
+      `expected top row 0-0 to be scrolled out of view, got: ${container.textContent}`
+    )
+  })
+
+  it('renders all rows in List when setScrollTop or shrink exceeds content height', async () => {
+    const { container, rerender } = render(
+      <List
+        rowCount={40}
+        rowHeight={ROW_HEIGHT}
+        selectedRows={[]}
+        rowRenderer={(row: number) => <div>{`list-row-${row}`}</div>}
+        setScrollTop={600}
+      />
+    )
+
+    await waitFor(() => {
+      assert.ok(
+        container.textContent?.includes('list-row-22'),
+        `expected list-row-22 to be rendered, got: ${container.textContent}`
+      )
+    })
+
+    rerender(
+      <List
+        rowCount={9}
+        rowHeight={ROW_HEIGHT}
+        selectedRows={[]}
+        rowRenderer={(row: number) => <div>{`list-row-${row}`}</div>}
+      />
+    )
+
+    await waitFor(() => {
+      for (let i = 0; i < 9; i++) {
+        assert.ok(
+          container.textContent?.includes(`list-row-${i}`),
+          `expected list-row-${i} to be rendered after shrink, got: ${container.textContent}`
+        )
+      }
+    })
   })
 })
