@@ -113,3 +113,42 @@ export function setSkipTrashOnDiscard(skip: boolean): void {
     return
   }
 }
+
+const USE_GIT_STAGING_AREA_KEY = 'use-git-staging-area'
+let useGitStagingAreaFallback = false
+type UseGitStagingAreaListener = (enabled: boolean) => void
+const useGitStagingAreaListeners = new Set<UseGitStagingAreaListener>()
+
+export function getUseGitStagingArea(): boolean {
+  if (typeof localStorage === 'undefined') {
+    return useGitStagingAreaFallback
+  }
+  try {
+    return localStorage.getItem(USE_GIT_STAGING_AREA_KEY) === 'true'
+  } catch {
+    return useGitStagingAreaFallback
+  }
+}
+
+export function setUseGitStagingArea(enabled: boolean): void {
+  useGitStagingAreaFallback = enabled
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(USE_GIT_STAGING_AREA_KEY, String(enabled))
+    } catch {
+      // ignore storage errors
+    }
+  }
+  for (const listener of useGitStagingAreaListeners) {
+    listener(enabled)
+  }
+}
+
+export function subscribeUseGitStagingArea(
+  listener: UseGitStagingAreaListener
+): () => void {
+  useGitStagingAreaListeners.add(listener)
+  return () => {
+    useGitStagingAreaListeners.delete(listener)
+  }
+}

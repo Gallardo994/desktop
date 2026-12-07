@@ -46,6 +46,7 @@ import { arrayEquals } from '../../lib/equality'
 import { writeClipboardText } from '../main-process-proxy'
 import {
   formatPathSearchQuery,
+  getUseGitStagingArea,
   requestFileBlame,
   requestHistorySearch,
 } from '../../lib/fork-actions'
@@ -795,22 +796,31 @@ export class FilterChangesList extends React.Component<
       })
 
     if (paths.length > 1) {
+      const useStaging = getUseGitStagingArea()
       items.push(
         { type: 'separator' },
         {
-          label: __DARWIN__
+          label: useStaging
+            ? __DARWIN__
+              ? 'Stage Selected Files'
+              : 'Stage selected files'
+            : __DARWIN__
             ? 'Include Selected Files'
             : 'Include selected files',
           action: () => {
-            selectedFiles.map(file => this.props.onIncludeChanged(file, true))
+            this.props.onIncludeChanged(selectedFiles, true)
           },
         },
         {
-          label: __DARWIN__
+          label: useStaging
+            ? __DARWIN__
+              ? 'Unstage Selected Files'
+              : 'Unstage selected files'
+            : __DARWIN__
             ? 'Exclude Selected Files'
             : 'Exclude selected files',
           action: () => {
-            selectedFiles.map(file => this.props.onIncludeChanged(file, false))
+            this.props.onIncludeChanged(selectedFiles, false)
           },
         },
         { type: 'separator' },

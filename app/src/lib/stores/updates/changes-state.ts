@@ -18,6 +18,7 @@ import { caseInsensitiveCompare } from '../../compare'
 import { IStatsStore } from '../../stats/stats-store'
 import { ManualConflictResolution } from '../../../models/manual-conflict-resolution'
 import { assertNever } from '../../fatal-error'
+import { getUseGitStagingArea } from '../../fork-actions'
 
 /**
  * Internal shape of the return value from this response because the compiler
@@ -38,10 +39,16 @@ export function updateChangedFiles(
   const filesByID = new Map<string, WorkingDirectoryFileChange>()
   state.workingDirectory.files.forEach(f => filesByID.set(f.id, f))
 
+  const useGitStagingArea = getUseGitStagingArea()
+
   // Attempt to preserve the selection state for each file in the new
   // working directory state by looking at the current files
   const mergedFiles = status.workingDirectory.files
     .map(file => {
+      if (useGitStagingArea) {
+        return file
+      }
+
       const existingFile = filesByID.get(file.id)
       if (existingFile) {
         if (clearPartialState) {
@@ -63,6 +70,8 @@ export function updateChangedFiles(
   // Collect all the currently available file ids into a set to avoid O(N)
   // lookups using .find on the mergedFiles array.
   const mergedFileIds = new Set(mergedFiles.map(x => x.id))
+  const mergedFileIdByPath = new Map<string, string>()
+  mergedFiles.forEach(x => mergedFileIdByPath.set(x.path, x.id))
 
   // The file selection could have changed if the previously selected files
   // are no longer selectable (they were discarded or committed) but if they
@@ -77,9 +86,20 @@ export function updateChangedFiles(
     // The previously selected files might not be available in the working
     // directory any more due to having been committed or discarded so we'll
     // do a pass over and filter out any selected files that aren't available.
-    let selectedFileIDs = state.selection.selectedFileIDs.filter(id =>
-      mergedFileIds.has(id)
-    )
+    let selectedFileIDs = state.selection.selectedFileIDs
+      .map(id => {
+        if (mergedFileIds.has(id)) {
+          return id
+        }
+        if (useGitStagingArea) {
+          const prev = filesByID.get(id)
+          if (prev !== undefined) {
+            return mergedFileIdByPath.get(prev.path)
+          }
+        }
+        return undefined
+      })
+      .filter((id): id is string => id !== undefined)
 
     // Select the first file if we don't have anything selected and we
     // have something to select.

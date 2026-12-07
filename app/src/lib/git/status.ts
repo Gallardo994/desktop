@@ -28,6 +28,8 @@ import { getRebaseInternalState } from './rebase'
 import { RebaseInternalState } from '../../models/rebase'
 import { isCherryPickHeadFound } from './cherry-pick'
 import { git } from '.'
+import { getUseGitStagingArea } from '../fork-actions'
+import { getSelectionFromGitStatusCode } from './staging'
 
 /** The encapsulation of the result from 'git status' */
 export interface IStatusResult {
@@ -333,14 +335,15 @@ function buildStatusMap(
     entry.oldPath
   )
 
-  const initialSelectionType =
-    appStatus.kind === AppFileStatusKind.Modified &&
-    appStatus.submoduleStatus !== undefined &&
-    !appStatus.submoduleStatus.commitChanged
-      ? DiffSelectionType.None
-      : DiffSelectionType.All
-
-  const selection = DiffSelection.fromInitialSelection(initialSelectionType)
+  const selection = getUseGitStagingArea()
+    ? getSelectionFromGitStatusCode(entry.statusCode, appStatus)
+    : DiffSelection.fromInitialSelection(
+        appStatus.kind === AppFileStatusKind.Modified &&
+          appStatus.submoduleStatus !== undefined &&
+          !appStatus.submoduleStatus.commitChanged
+          ? DiffSelectionType.None
+          : DiffSelectionType.All
+      )
 
   files.set(
     entry.path,

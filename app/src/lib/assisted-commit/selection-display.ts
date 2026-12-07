@@ -16,6 +16,8 @@ import { AssistedCommitSelection } from './selection'
 import { AssistedCommitState } from './state'
 import { IAssistedCommitRun } from './types'
 import { verifyRepositoryGitSpawnFence } from '../git/repository-operation'
+import { getUseGitStagingArea } from '../fork-actions'
+import { computeStagedDiffSelection } from '../git/staging'
 
 /** Result of verifying and installing the current display diff. */
 export type SelectionDisplayResult =
@@ -413,12 +415,34 @@ export async function updateWorkingDirectorySelectionDiff(
     })
   }
 
+  let newSelection =
+    currentlySelectedFile.selection.withSelectableLines(selectableLines)
+
+  if (
+    getUseGitStagingArea() &&
+    currentlySelectedFile.selection.getSelectionType() ===
+      DiffSelectionType.Partial
+  ) {
+    if (
+      (diff.kind === DiffType.Text || diff.kind === DiffType.LargeText) &&
+      selectableLines.size > 0
+    ) {
+      newSelection = await computeStagedDiffSelection(
+        repository,
+        currentlySelectedFile,
+        diff,
+        selectableLines,
+        hideWhitespace
+      )
+    } else {
+      newSelection = currentlySelectedFile.selection
+    }
+  }
+
   if (hasOwnershipChanged()) {
     return { kind: 'unchanged' }
   }
 
-  const newSelection =
-    currentlySelectedFile.selection.withSelectableLines(selectableLines)
   verifyRepositoryGitSpawnFence()
   selections.inheritDisplaySelection(newSelection, basis, retainedBasis)
   cache.updateChangesState(repository, latest => {
