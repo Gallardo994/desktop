@@ -16,6 +16,10 @@ import {
   unstageWorkingDirectoryFiles,
   waitForPendingStagingOperations,
 } from '../git/staging'
+import {
+  resolveRecordedBaseNameForNewBranch,
+  setRecordedBaseBranch,
+} from '../git/base-branch-status'
 import * as Path from 'path'
 import {
   CommitIdentityMode,
@@ -5187,11 +5191,31 @@ export class AppStore extends TypedBaseStore<IAppState> {
     noTrackOption: boolean = false,
     checkoutBranch: boolean = true
   ): Promise<Branch | undefined> {
+    const branchesState =
+      this.repositoryStateCache.get(repository).branchesState
+    const currentTipBranchName =
+      branchesState.tip.kind === TipState.Valid
+        ? branchesState.tip.branch.name
+        : null
+    const recordedBase = resolveRecordedBaseNameForNewBranch(
+      startPoint,
+      currentTipBranchName,
+      branchesState.allBranches
+    )
+
     const gitStore = this.gitStoreCache.get(repository)
     const branch = await gitStore.createBranch(name, startPoint, noTrackOption)
 
-    if (branch !== undefined && checkoutBranch) {
-      await this._checkoutBranch(repository, branch)
+    if (branch !== undefined) {
+      if (recordedBase !== null && recordedBase !== branch.name) {
+        await setRecordedBaseBranch(repository, branch.name, recordedBase).catch(
+          () => {}
+        )
+      }
+
+      if (checkoutBranch) {
+        await this._checkoutBranch(repository, branch)
+      }
     }
 
     return branch

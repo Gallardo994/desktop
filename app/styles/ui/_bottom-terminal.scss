@@ -1291,3 +1291,65 @@ dialog#cherry-pick-by-sha {
     margin-top: 4px;
   }
 }
+
+.base-branch-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  flex-shrink: 0;
+  background-color: rgba(253, 214, 99, 0.14);
+  border: 1px solid rgba(253, 214, 99, 0.35);
+  color: #fdd663;
+
+  &.has-conflicts {
+    background-color: rgba(242, 139, 130, 0.16);
+    border-color: rgba(242, 139, 130, 0.45);
+    color: #f28b82;
+  }
+
+  .base-branch-behind,
+  .base-branch-conflict {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .octicon {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+  }
+}
+
+.base-branch-status-tooltip {
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.45;
+
+  .base-branch-tooltip-clean {
+    margin-top: 2px;
+    opacity: 0.8;
+  }
+
+  .base-branch-tooltip-conflicts {
+    margin-top: 4px;
+
+    .base-branch-tooltip-conflict-heading {
+      color: #f28b82;
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 3px 0 0;
+      padding-left: 14px;
+      font-family: var(--font-family-monospace);
+      font-size: 10.5px;
+    }
+  }
+}

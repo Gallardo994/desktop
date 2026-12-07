@@ -3,7 +3,7 @@ import { isAssistedCommitRepositoryLocked } from '../../models/assisted-commit-r
 import { isRepositoryAffectedByAssistedCommit } from '../../lib/git/repository-operation'
 import { Dispatcher } from '../dispatcher'
 import * as octicons from '../octicons/octicons.generated'
-import { OcticonSymbol, syncClockwise } from '../octicons'
+import { Octicon, OcticonSymbol, syncClockwise } from '../octicons'
 import {
   isRepositoryWithGitHubRepository,
   Repository,
@@ -25,7 +25,15 @@ import classNames from 'classnames'
 import { dragAndDropManager } from '../../lib/drag-and-drop-manager'
 import { DragType } from '../../models/drag-drop'
 import { CICheckRunPopover } from '../check-runs/ci-check-run-popover'
-import { TooltipTarget } from '../lib/tooltip'
+import { TooltipDirection, TooltipTarget } from '../lib/tooltip'
+import { TooltippedContent } from '../lib/tooltipped-content'
+import { IMenuItem } from '../../lib/menu-item'
+import {
+  clearRecordedBaseBranch,
+  getBaseBranchStatus,
+  IBaseBranchStatus,
+  setRecordedBaseBranch,
+} from '../../lib/git/base-branch-status'
 import { BranchType, Branch } from '../../models/branch'
 import { PopupType } from '../../models/popup'
 import { generateBranchContextMenuItems } from '../branches/branch-list-item-context-menu'
@@ -87,11 +95,95 @@ interface IBranchDropdownProps {
   readonly underlineLinks: boolean
 }
 
+interface IBranchDropdownState {
+  readonly baseBranchStatus: IBaseBranchStatus | null
+}
+
 /**
  * A drop down for selecting the currently checked out branch.
  */
-export class BranchDropdown extends React.Component<IBranchDropdownProps> {
+export class BranchDropdown extends React.Component<
+  IBranchDropdownProps,
+  IBranchDropdownState
+> {
   private badgeRef: HTMLElement | null = null
+  private isMountedFlag = false
+  private baseStatusRequestId = 0
+  private lastBaseStatusKey: string | null = null
+
+  public constructor(props: IBranchDropdownProps) {
+    super(props)
+    this.state = { baseBranchStatus: null }
+  }
+
+  public componentDidMount() {
+    this.isMountedFlag = true
+    this.refreshBaseBranchStatus()
+  }
+
+  public componentDidUpdate() {
+    this.refreshBaseBranchStatus()
+  }
+
+  public componentWillUnmount() {
+    this.isMountedFlag = false
+  }
+
+  private getBaseStatusKey(): string | null {
+    const { repository, repositoryState, currentPullRequest } = this.props
+    const { tip, defaultBranch, allBranches } = repositoryState.branchesState
+    if (tip.kind !== TipState.Valid) {
+      return null
+    }
+    const branchTips = allBranches
+      .map(b => `${b.name}:${b.tip.sha}`)
+      .join('|')
+    return [
+      repository.path,
+      tip.branch.name,
+      tip.branch.tip.sha,
+      defaultBranch?.name ?? '',
+      defaultBranch?.tip.sha ?? '',
+      currentPullRequest?.base.ref ?? '',
+      branchTips,
+    ].join('\0')
+  }
+
+  private refreshBaseBranchStatus(force = false) {
+    const key = this.getBaseStatusKey()
+    if (!force && key === this.lastBaseStatusKey) {
+      return
+    }
+    this.lastBaseStatusKey = key
+
+    const requestId = ++this.baseStatusRequestId
+    const { repository, repositoryState, currentPullRequest } = this.props
+    const { tip, defaultBranch } = repositoryState.branchesState
+
+    if (tip.kind !== TipState.Valid || key === null) {
+      if (this.state.baseBranchStatus !== null) {
+        this.setState({ baseBranchStatus: null })
+      }
+      return
+    }
+
+    getBaseBranchStatus(
+      repository,
+      tip.branch,
+      defaultBranch,
+      currentPullRequest
+    )
+      .then(status => {
+        if (this.isMountedFlag && this.baseStatusRequestId === requestId) {
+          this.setState({ baseBranchStatus: status })
+        }
+      })
+      .catch(() => {
+        if (this.isMountedFlag && this.baseStatusRequestId === requestId) {
+          this.setState({ baseBranchStatus: null })
+        }
+      })
+  }
 
   private renderBranchFoldout = (): JSX.Element | null => {
     const repositoryState = this.props.repositoryState
@@ -261,6 +353,7 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
             isOverflowed={isDescriptionOverflowed}
             enableFocusTrap={enableFocusTrap}
           >
+            {this.renderBaseBranchStatus()}
             {this.renderPullRequestInfo()}
           </ToolbarDropdown>
           {this.props.showCIStatusPopover && this.renderPopover()}
@@ -317,7 +410,91 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
       onDeleteBranch: this.onDeleteBranch,
     })
 
+    const baseBranchSubmenu = this.buildBaseBranchMenuItems(branch)
+    if (baseBranchSubmenu.length > 0) {
+      const currentBase = this.state.baseBranchStatus?.baseRefName
+      items.push(
+        { type: 'separator' },
+        {
+          label: currentBase ? `Base Branch (${currentBase})` : 'Set Base Branch',
+          submenu: baseBranchSubmenu,
+        }
+      )
+    }
+
     showContextualMenu(items)
+  }
+
+  private buildBaseBranchMenuItems(currentBranch: Branch): IMenuItem[] {
+    const { repository, repositoryState } = this.props
+    const { allBranches, defaultBranch } = repositoryState.branchesState
+    const status = this.state.baseBranchStatus
+
+    const seen = new Set<string>()
+    const candidateNames: string[] = []
+
+    const addCandidate = (name: string) => {
+      if (
+        !name ||
+        name === currentBranch.name ||
+        name === currentBranch.upstreamWithoutRemote ||
+        seen.has(name)
+      ) {
+        return
+      }
+      seen.add(name)
+      candidateNames.push(name)
+    }
+
+    if (defaultBranch !== null) {
+      addCandidate(defaultBranch.nameWithoutRemote)
+    }
+
+    for (const branch of allBranches) {
+      if (branch.isDesktopForkRemoteBranch) {
+        continue
+      }
+      addCandidate(branch.nameWithoutRemote)
+      if (candidateNames.length >= 25) {
+        break
+      }
+    }
+
+    if (candidateNames.length === 0) {
+      return []
+    }
+
+    const submenu: IMenuItem[] = [
+      {
+        label:
+          status && !status.isRecorded
+            ? `Auto-detect (${status.baseRefName})`
+            : 'Auto-detect',
+        type: 'checkbox',
+        checked: !status?.isRecorded,
+        action: () => {
+          void clearRecordedBaseBranch(repository, currentBranch.name).then(
+            () => this.refreshBaseBranchStatus(true)
+          )
+        },
+      },
+      { type: 'separator' },
+    ]
+
+    for (const name of candidateNames) {
+      submenu.push({
+        label: name,
+        type: 'checkbox',
+        checked: Boolean(status?.isRecorded && status.baseBranchName === name),
+        action: () => {
+          void setRecordedBaseBranch(repository, currentBranch.name, name).then(
+            () => this.refreshBaseBranchStatus(true)
+          )
+        },
+      })
+    }
+
+    return submenu
   }
 
   private getBranchWithName(branchName: string): Branch | undefined {
@@ -493,6 +670,77 @@ export class BranchDropdown extends React.Component<IBranchDropdownProps> {
 
   private onBadgeRef = (ref: HTMLButtonElement | null) => {
     this.badgeRef = ref
+  }
+
+  private renderBaseBranchStatus() {
+    const { checkoutProgress, changesState } = this.props.repositoryState
+    if (
+      checkoutProgress ||
+      (changesState.conflictState !== null &&
+        isRebaseConflictState(changesState.conflictState))
+    ) {
+      return null
+    }
+
+    const status = this.state.baseBranchStatus
+    if (status === null || status.behind <= 0) {
+      return null
+    }
+
+    const { behind, baseRefName, conflictCount, conflictedFiles } = status
+    const hasConflicts = conflictCount > 0
+    const maxListed = 8
+    const shownFiles = conflictedFiles.slice(0, maxListed)
+    const extraCount = conflictedFiles.length - shownFiles.length
+
+    const tooltip = (
+      <div className="base-branch-status-tooltip">
+        <div className="base-branch-tooltip-summary">
+          {behind} {behind === 1 ? 'commit' : 'commits'} behind{' '}
+          <strong>{baseRefName}</strong>
+        </div>
+        {hasConflicts ? (
+          <div className="base-branch-tooltip-conflicts">
+            <div className="base-branch-tooltip-conflict-heading">
+              Potential merge {conflictCount === 1 ? 'conflict' : 'conflicts'}{' '}
+              in {conflictCount} {conflictCount === 1 ? 'file' : 'files'}:
+            </div>
+            <ul>
+              {shownFiles.map(file => (
+                <li key={file}>{file}</li>
+              ))}
+              {extraCount > 0 && <li>…and {extraCount} more</li>}
+            </ul>
+          </div>
+        ) : (
+          <div className="base-branch-tooltip-clean">
+            No merge conflicts detected
+          </div>
+        )}
+      </div>
+    )
+
+    return (
+      <TooltippedContent
+        tooltip={tooltip}
+        direction={TooltipDirection.SOUTH}
+        className={classNames('base-branch-status-pill', {
+          'has-conflicts': hasConflicts,
+        })}
+        tooltipClassName="base-branch-status-tooltip-container"
+      >
+        <span className="base-branch-behind">
+          <Octicon symbol={octicons.arrowDown} />
+          <span>{behind}</span>
+        </span>
+        {hasConflicts && (
+          <span className="base-branch-conflict">
+            <Octicon symbol={octicons.alert} />
+            <span>{conflictCount}</span>
+          </span>
+        )}
+      </TooltippedContent>
+    )
   }
 
   private renderPullRequestInfo() {
