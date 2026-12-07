@@ -17,9 +17,11 @@ import {
 } from '../../lib/git/patch-actions'
 import {
   getSkipTrashOnDiscard,
+  getUseGitStagingArea,
   requestBranchCleanup,
   requestCherryPickBySha,
   setSkipTrashOnDiscard,
+  setUseGitStagingArea,
 } from '../../lib/fork-actions'
 
 export interface IQuickActionItem {
@@ -348,6 +350,17 @@ export class QuickActionsPalette extends React.Component<
           ? 'Currently skipping Trash'
           : 'Currently moving to Trash',
         run: () => setSkipTrashOnDiscard(!getSkipTrashOnDiscard()),
+      },
+      {
+        id: 'action:toggle-git-staging',
+        category: 'Action',
+        label: getUseGitStagingArea()
+          ? 'Disable Git Staging Area for Changes'
+          : 'Enable Git Staging Area for Changes',
+        detail: getUseGitStagingArea()
+          ? 'Checkboxes sync with Git index'
+          : 'Checkboxes are visual-only (default)',
+        run: () => setUseGitStagingArea(!getUseGitStagingArea()),
       }
     )
 

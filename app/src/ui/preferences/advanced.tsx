@@ -6,7 +6,9 @@ import { SamplesURL } from '../../lib/stats'
 import { isWindowsOpenSSHAvailable } from '../../lib/ssh/ssh'
 import {
   getSkipTrashOnDiscard,
+  getUseGitStagingArea,
   setSkipTrashOnDiscard,
+  setUseGitStagingArea,
 } from '../../lib/fork-actions'
 
 interface IAdvancedPreferencesProps {
@@ -25,6 +27,7 @@ interface IAdvancedPreferencesState {
   readonly canUseWindowsSSH: boolean
   readonly useExternalCredentialHelper: boolean
   readonly skipTrashOnDiscard: boolean
+  readonly useGitStagingArea: boolean
 }
 
 export class Advanced extends React.Component<
@@ -39,6 +42,7 @@ export class Advanced extends React.Component<
       canUseWindowsSSH: false,
       useExternalCredentialHelper: this.props.useExternalCredentialHelper,
       skipTrashOnDiscard: getSkipTrashOnDiscard(),
+      useGitStagingArea: getUseGitStagingArea(),
     }
   }
 
@@ -86,6 +90,14 @@ export class Advanced extends React.Component<
     const value = event.currentTarget.checked
     setSkipTrashOnDiscard(value)
     this.setState({ skipTrashOnDiscard: value })
+  }
+
+  private onUseGitStagingAreaChanged = (
+    event: React.FormEvent<HTMLInputElement>
+  ) => {
+    const value = event.currentTarget.checked
+    setUseGitStagingArea(value)
+    this.setState({ useGitStagingArea: value })
   }
 
   private reportDesktopUsageLabel() {
@@ -161,6 +173,29 @@ export class Advanced extends React.Component<
               </LinkButton>{' '}
               for private repositories outside of GitHub.com. This feature is
               experimental and subject to change.
+            </p>
+          </div>
+        </div>
+        <div className="advanced-section">
+          <h2>Changes staging</h2>
+          <Checkbox
+            label="Use Git staging area for Changes checkboxes"
+            value={
+              this.state.useGitStagingArea
+                ? CheckboxValue.On
+                : CheckboxValue.Off
+            }
+            onChange={this.onUseGitStagingAreaChanged}
+            ariaDescribedBy="use-git-staging-area-description"
+          />
+          <div
+            id="use-git-staging-area-description"
+            className="settings-description"
+          >
+            <p>
+              Ticking or unticking files and diff lines in the Changes tab
+              stages or unstages them directly in the Git index instead of
+              tracking selection only in memory.
             </p>
           </div>
         </div>

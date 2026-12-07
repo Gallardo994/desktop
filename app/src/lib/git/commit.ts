@@ -22,6 +22,7 @@ export async function createCommit(
     noVerify?: boolean
     signOff?: boolean
     allowEmpty?: boolean
+    useIndexAsIs?: boolean
     /** Preserve the verified diff basis of restored partial selections through staging. */
     readonly certifiedPartialDiffs?: ReadonlyMap<
       string,
@@ -29,12 +30,14 @@ export async function createCommit(
     >
   } & HookCallbackOptions
 ): Promise<string> {
-  // Clear the staging area, our diffs reflect the difference between the
-  // working directory and the last commit (if any) so our commits should
-  // do the same thing.
-  await unstageAll(repository)
+  if (!options?.useIndexAsIs) {
+    // Clear the staging area, our diffs reflect the difference between the
+    // working directory and the last commit (if any) so our commits should
+    // do the same thing.
+    await unstageAll(repository)
 
-  await stageFiles(repository, files, options?.certifiedPartialDiffs)
+    await stageFiles(repository, files, options?.certifiedPartialDiffs)
+  }
 
   const args = ['-F', '-']
 

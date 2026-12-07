@@ -1715,7 +1715,12 @@ export class GitStore extends BaseStore {
               throw new DiscardChangesError(e, this.repository, files)
             }
 
-            if (file.status.kind === AppFileStatusKind.Untracked) {
+            if (
+              file.status.kind === AppFileStatusKind.Untracked ||
+              file.status.kind === AppFileStatusKind.New ||
+              file.status.kind === AppFileStatusKind.Copied ||
+              file.status.kind === AppFileStatusKind.Renamed
+            ) {
               await rm(Path.join(this.repository.path, file.path), {
                 recursive: true,
                 force: true,
@@ -1723,7 +1728,12 @@ export class GitStore extends BaseStore {
             }
           }
         } else {
-          if (file.status.kind === AppFileStatusKind.Untracked) {
+          if (
+            file.status.kind === AppFileStatusKind.Untracked ||
+            file.status.kind === AppFileStatusKind.New ||
+            file.status.kind === AppFileStatusKind.Copied ||
+            file.status.kind === AppFileStatusKind.Renamed
+          ) {
             await rm(Path.join(this.repository.path, file.path), {
               recursive: true,
               force: true,

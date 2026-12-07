@@ -4,6 +4,18 @@ import { AssistedCommitCoordinator } from '../assisted-commit/coordinator'
 import { recordAssistedCommitMetric } from '../assisted-commit/metrics'
 import { createExternalAuthorshipManager } from '../external-authorship'
 import { getStatus } from '../git/status'
+import {
+  getUseGitStagingArea,
+  subscribeUseGitStagingArea,
+} from '../fork-actions'
+import {
+  enqueueStagingOperation,
+  hasQueuedStagingOperationsAfterCurrent,
+  stagePartialFileSelection,
+  stageWorkingDirectoryFiles,
+  unstageWorkingDirectoryFiles,
+  waitForPendingStagingOperations,
+} from '../git/staging'
 import * as Path from 'path'
 import {
   CommitIdentityMode,
@@ -945,6 +957,18 @@ export class AppStore extends TypedBaseStore<IAppState> {
     this.initializeZoomFactor()
     this.wireupIpcEventHandlers()
     this.wireupStoreEventHandlers()
+    subscribeUseGitStagingArea(enabled => {
+      const selected = this.selectedRepository
+      if (selected instanceof Repository) {
+        if (!enabled) {
+          this.repositoryStateCache.updateChangesState(selected, state => ({
+            workingDirectory: state.workingDirectory.withIncludeAllFiles(true),
+          }))
+          this.emitUpdate()
+        }
+        void this._loadStatus(selected)
+      }
+    })
     getAppMenu()
     this.tutorialAssessor = new OnboardingTutorialAssessor(
       this.getResolvedExternalEditor
@@ -3973,6 +3997,9 @@ export class AppStore extends TypedBaseStore<IAppState> {
       () => this.assistedCommits.selections.verifyRestored(repository),
       { lockRepository: true }
     )
+    if (getUseGitStagingArea()) {
+      await waitForPendingStagingOperations(repository.path)
+    }
     const state = this.repositoryStateCache.get(repository)
     const files = state.changesState.workingDirectory.files
     const selectedFiles = files.filter(file => {
@@ -4058,6 +4085,7 @@ export class AppStore extends TypedBaseStore<IAppState> {
               noVerify: state.skipCommitHooks,
               signOff: state.signOffCommits,
               allowEmpty: state.allowEmptyCommit,
+              useIndexAsIs: getUseGitStagingArea(),
             }).catch(err => (aborted ? undefined : Promise.reject(err)))
           },
           { gitContext: { kind: 'commit' }, repository }
@@ -4241,6 +4269,19 @@ export class AppStore extends TypedBaseStore<IAppState> {
     }
   }
 
+  private syncRepositoryStaging(
+    repository: Repository,
+    operation: () => Promise<void>
+  ): Promise<void> {
+    const gitStore = this.gitStoreCache.get(repository)
+    return enqueueStagingOperation(repository.path, async () => {
+      await gitStore.performFailableOperation(operation)
+      if (!hasQueuedStagingOperationsAfterCurrent(repository.path)) {
+        await this._loadStatus(repository)
+      }
+    })
+  }
+
   /** This shouldn't be called directly. See `Dispatcher`. */
   public async _changeFileIncluded(
     repository: Repository,
@@ -4265,6 +4306,14 @@ export class AppStore extends TypedBaseStore<IAppState> {
     })
 
     this.emitUpdate()
+
+    if (getUseGitStagingArea()) {
+      await this.syncRepositoryStaging(repository, () =>
+        include
+          ? stageWorkingDirectoryFiles(repository, files)
+          : unstageWorkingDirectoryFiles(repository, files)
+      )
+    }
   }
 
   /** This shouldn't be called directly. See `Dispatcher`. */
@@ -4280,6 +4329,12 @@ export class AppStore extends TypedBaseStore<IAppState> {
       diffSelection
     )
     this.updateWorkingDirectoryFileSelection(repository, file, diffSelection)
+
+    if (getUseGitStagingArea()) {
+      await this.syncRepositoryStaging(repository, () =>
+        stagePartialFileSelection(repository, file, diffSelection)
+      )
+    }
   }
 
   /**
@@ -4310,11 +4365,10 @@ export class AppStore extends TypedBaseStore<IAppState> {
     includeAll: boolean
   ): Promise<void> {
     this.assistedCommits.state.assertAvailable(repository)
-    this.assistedCommits.selections.retire(
-      repository,
+    const files =
       this.repositoryStateCache.get(repository).changesState.workingDirectory
         .files
-    )
+    this.assistedCommits.selections.retire(repository, files)
     this.repositoryStateCache.updateChangesState(repository, state => {
       const workingDirectory =
         state.workingDirectory.withIncludeAllFiles(includeAll)
@@ -4322,6 +4376,14 @@ export class AppStore extends TypedBaseStore<IAppState> {
     })
 
     this.emitUpdate()
+
+    if (getUseGitStagingArea()) {
+      await this.syncRepositoryStaging(repository, () =>
+        includeAll
+          ? stageWorkingDirectoryFiles(repository, files)
+          : unstageWorkingDirectoryFiles(repository, files)
+      )
+    }
   }
 
   /** This shouldn't be called directly. See `Dispatcher`. */
