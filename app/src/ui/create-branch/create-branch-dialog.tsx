@@ -117,7 +117,11 @@ export class CreateBranch extends React.Component<
   public constructor(props: ICreateBranchProps) {
     super(props)
 
-    const startPoint = getStartPoint(props, StartPoint.UpstreamDefaultBranch)
+    const startPoint = getStartPoint(props, StartPoint.CurrentBranch)
+    const defaultStartPoint = getStartPoint(
+      props,
+      StartPoint.UpstreamDefaultBranch
+    )
 
     this.state = {
       currentError: null,
@@ -125,7 +129,10 @@ export class CreateBranch extends React.Component<
       startPoint,
       isCreatingBranch: false,
       tipAtCreateStart: props.tip,
-      defaultBranchAtCreateStart: getBranchForStartPoint(startPoint, props),
+      defaultBranchAtCreateStart: getBranchForStartPoint(
+        defaultStartPoint,
+        props
+      ),
     }
   }
 
