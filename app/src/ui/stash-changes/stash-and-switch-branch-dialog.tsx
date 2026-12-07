@@ -49,7 +49,7 @@ export class StashAndSwitchBranch extends React.Component<
 
     this.state = {
       isStashingChanges: false,
-      selectedStashAction: StashAction.StashOnCurrentBranch,
+      selectedStashAction: StashAction.MoveToNewBranch,
       currentBranchName: props.currentBranch.name,
     }
   }
