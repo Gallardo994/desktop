@@ -9,8 +9,6 @@ import { MultipleSelection } from './changes/multiple-selection'
 import { FilesChangedBadge } from './changes/files-changed-badge'
 import { SelectedCommits, CompareSidebar } from './history'
 import { FloatingSidebarPanel } from './floating-sidebar-panel'
-import { Octicon } from './octicons'
-import * as octicons from './octicons/octicons.generated'
 import { TabBar } from './tab-bar'
 import {
   IRepositoryState,
@@ -228,14 +226,12 @@ export class RepositoryView extends React.Component<
     return (
       <TabBar selectedIndex={selectedTab} onTabClicked={this.onTabClicked}>
         <span className="with-indicator" id="changes-tab">
-          <Octicon className="sidebar-tab-icon" symbol={octicons.fileDiff} />
-          <span className="sidebar-tab-label">Changes</span>
+          <span>Changes</span>
           {this.renderChangesBadge()}
         </span>
 
         <div className="with-indicator" id="history-tab">
-          <Octicon className="sidebar-tab-icon" symbol={octicons.history} />
-          <span className="sidebar-tab-label">History</span>
+          <span>History</span>
         </div>
       </TabBar>
     )
