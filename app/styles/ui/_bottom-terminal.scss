@@ -1945,11 +1945,33 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
   .changes-list-container {
     .header {
       overflow: hidden;
+      transition: padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1);
 
       .changes-list-check-all label,
       .filter-box-container .text-box-component {
         opacity: 1;
         transition: opacity 160ms ease 40ms;
+      }
+
+      .filter-box-container {
+        .filter-button {
+          flex-shrink: 0;
+          transition: width 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
+            padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
+            border-radius 240ms ease;
+
+          > .octicon {
+            overflow: hidden;
+            transition: width 200ms cubic-bezier(0.25, 0.8, 0.25, 1),
+              opacity 140ms ease;
+          }
+        }
+
+        .text-box-component {
+          flex: 1 1 0;
+          min-width: 0;
+          overflow: hidden;
+        }
       }
 
       .changes-list-check-all {
@@ -2135,8 +2157,11 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
 
     .changes-list-container {
       .header {
+        padding-left: var(--spacing-half);
+        padding-right: var(--spacing-half);
+
         .changes-list-check-all {
-          padding-left: 7px;
+          padding-left: 11px;
 
           label {
             opacity: 0;
@@ -2145,10 +2170,37 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
           }
         }
 
-        .filter-box-container .text-box-component {
-          opacity: 0;
-          pointer-events: none;
-          transition: opacity 120ms ease;
+        .filter-box-container {
+          .filter-button {
+            width: 37px;
+            min-width: 0;
+            padding: 0;
+            justify-content: center;
+            border-right: var(--base-border);
+            border-radius: var(--border-radius);
+
+            > .octicon {
+              width: 0;
+              opacity: 0;
+            }
+
+            .active-badge {
+              right: 6px;
+            }
+          }
+
+          .text-box-component {
+            flex: 0 0 0;
+            width: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 120ms ease;
+
+            input {
+              padding: 0;
+              border: none;
+            }
+          }
         }
       }
 
