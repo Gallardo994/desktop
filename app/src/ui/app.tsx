@@ -236,6 +236,7 @@ import {
 import { FileBlameOverlay } from './file-blame/file-blame-dialog'
 import { BranchCleanupOverlay } from './branch-cleanup/branch-cleanup-dialog'
 import { CherryPickByShaOverlay } from './cherry-pick-by-sha/cherry-pick-by-sha-dialog'
+import { ResetToCommitOverlay } from './reset/reset-to-commit-dialog'
 
 const MinuteInMilliseconds = 1000 * 60
 const HourInMilliseconds = MinuteInMilliseconds * 60
@@ -3462,6 +3463,33 @@ export class App extends React.Component<IAppProps, IAppState> {
     )
   }
 
+  private renderResetToCommitOverlay() {
+    const selectedState = this.state.selectedState
+    const isRepo =
+      selectedState !== null && selectedState.type === SelectionType.Repository
+    const repository = isRepo ? selectedState.repository : null
+    const tip = isRepo ? selectedState.state.branchesState.tip : null
+    const currentBranch =
+      tip !== null && tip.kind === TipState.Valid ? tip.branch : null
+
+    return (
+      <ResetToCommitOverlay
+        repository={repository}
+        currentBranch={currentBranch}
+        uncommittedChangesCount={
+          isRepo
+            ? selectedState.state.changesState.workingDirectory.files.length
+            : 0
+        }
+        localCommitSHAs={isRepo ? selectedState.state.localCommitSHAs : []}
+        commitLookup={isRepo ? selectedState.state.commitLookup : null}
+        onResetToCommit={(repo, commit, mode) =>
+          this.props.dispatcher.resetToCommit(repo, commit, false, mode)
+        }
+      />
+    )
+  }
+
   private renderApp() {
     return (
       <div
@@ -3501,6 +3529,7 @@ export class App extends React.Component<IAppProps, IAppState> {
           }
         />
         {this.renderCherryPickByShaOverlay()}
+        {this.renderResetToCommitOverlay()}
         {this.renderPopups()}
         {this.renderDragElement()}
       </div>

@@ -1,3 +1,5 @@
+import { Commit } from '../models/commit'
+
 export interface IHistorySearchRequest {
   readonly query: string
 }
@@ -93,6 +95,25 @@ export function subscribeCherryPickBySha(
   cherryPickByShaListeners.add(listener)
   return () => {
     cherryPickByShaListeners.delete(listener)
+  }
+}
+
+type ResetToCommitListener = (commit: Commit) => void
+
+const resetToCommitListeners = new Set<ResetToCommitListener>()
+
+export function requestResetToCommit(commit: Commit): void {
+  for (const listener of resetToCommitListeners) {
+    listener(commit)
+  }
+}
+
+export function subscribeResetToCommit(
+  listener: ResetToCommitListener
+): () => void {
+  resetToCommitListeners.add(listener)
+  return () => {
+    resetToCommitListeners.delete(listener)
   }
 }
 

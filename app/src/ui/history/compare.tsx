@@ -38,6 +38,7 @@ import { searchCommits } from '../../lib/git/search-commits'
 import { copyCommitPatch, saveCommitPatch } from '../../lib/git/patch-actions'
 import {
   consumePendingHistorySearch,
+  requestResetToCommit,
   subscribeHistorySearch,
 } from '../../lib/fork-actions'
 
@@ -462,9 +463,7 @@ export class CompareSidebar extends React.Component<
         selectedSHAs={this.props.selectedCommitShas}
         shasToHighlight={this.props.shasToHighlight}
         localCommitSHAs={this.props.localCommitSHAs}
-        canResetToCommits={
-          formState.kind === HistoryTabMode.History && !isSearchActive
-        }
+        canResetToCommits={true}
         canUndoCommits={
           formState.kind === HistoryTabMode.History && !isSearchActive
         }
@@ -866,7 +865,7 @@ export class CompareSidebar extends React.Component<
   }
 
   private onResetToCommit = (commit: Commit) => {
-    this.props.dispatcher.resetToCommit(this.props.repository, commit)
+    requestResetToCommit(commit)
   }
 
   private onCreateBranch = (commit: CommitOneLine) => {

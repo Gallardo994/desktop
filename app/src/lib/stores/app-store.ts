@@ -7166,12 +7166,13 @@ export class AppStore extends TypedBaseStore<IAppState> {
   public async _resetToCommit(
     repository: Repository,
     commit: Commit,
-    showConfirmationDialog: boolean
+    showConfirmationDialog: boolean,
+    mode: GitResetMode = GitResetMode.Mixed
   ): Promise<void> {
     return this.withAssistedCommitMutationResources(repository, async () => {
       this.assistedCommits.state.assertAvailable(repository)
       return withRepositoryGitOperation(repository.path, 'mutation', () =>
-        this.resetToCommitCore(repository, commit, showConfirmationDialog)
+        this.resetToCommitCore(repository, commit, showConfirmationDialog, mode)
       )
     })
   }
@@ -7179,7 +7180,8 @@ export class AppStore extends TypedBaseStore<IAppState> {
   private async resetToCommitCore(
     repository: Repository,
     commit: Commit,
-    showConfirmationDialog: boolean
+    showConfirmationDialog: boolean,
+    mode: GitResetMode = GitResetMode.Mixed
   ): Promise<void> {
     const gitStore = this.gitStoreCache.get(repository)
     const repositoryState = this.repositoryStateCache.get(repository)
@@ -7196,14 +7198,16 @@ export class AppStore extends TypedBaseStore<IAppState> {
       })
     }
 
-    // Make sure we show the changes after resetting to the commit
-    await this._changeRepositorySection(
-      repository,
-      RepositorySectionTab.Changes
-    )
+    if (mode !== GitResetMode.Hard) {
+      // Make sure we show the changes after resetting to the commit
+      await this._changeRepositorySection(
+        repository,
+        RepositorySectionTab.Changes
+      )
+    }
 
     await gitStore.performFailableOperation(() =>
-      reset(repository, GitResetMode.Mixed, commit.sha)
+      reset(repository, mode, commit.sha)
     )
 
     // this.statsStore.recordCommitUndone(isWorkingDirectoryClean)
