@@ -1653,7 +1653,7 @@ dialog#cherry-pick-by-sha {
   &.expanded {
     transition: width 200ms cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 200ms ease;
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+    box-shadow: 4px 0 14px rgba(0, 0, 0, 0.08);
 
     .file-list-header,
     .file-list,
@@ -1664,7 +1664,7 @@ dialog#cherry-pick-by-sha {
 }
 
 body.theme-dark .history-file-list-floating-drawer.expanded {
-  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.52);
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.24);
 }
 
 .sidebar-tabs-row {
@@ -1830,7 +1830,7 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
   &.expanded {
     transition: width 200ms cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 200ms ease;
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+    box-shadow: 4px 0 14px rgba(0, 0, 0, 0.08);
 
     .toolbar-button > button {
       border-right-color: var(--box-border-contrast-color);
@@ -1995,7 +1995,7 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
       box-shadow 200ms ease,
       border-right-color 200ms ease;
     border-right-color: var(--box-border-contrast-color);
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.22);
+    box-shadow: 4px 0 14px rgba(0, 0, 0, 0.08);
   }
 
   &.collapsed {
@@ -2182,5 +2182,5 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
 
 body.theme-dark #desktop-app-toolbar .sidebar-section-floating-drawer.expanded,
 body.theme-dark #repository-sidebar.repository-sidebar-floating-drawer.expanded {
-  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.52);
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.24);
 }
