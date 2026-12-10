@@ -1,4 +1,5 @@
 import { invokeContextualMenu } from '../ui/main-process-proxy'
+import { setFloatingSidebarLock } from './floating-sidebar'
 
 export interface IMenuItem {
   /** The user-facing label. */
@@ -83,10 +84,16 @@ export async function showContextualMenu(
   items: ReadonlyArray<IMenuItem>,
   addSpellCheckMenu = false
 ) {
-  const indices = await invokeContextualMenu(
-    serializeMenuItems(items),
-    addSpellCheckMenu
-  )
+  setFloatingSidebarLock('context-menu', true)
+  let indices: ReadonlyArray<number> | null = null
+  try {
+    indices = await invokeContextualMenu(
+      serializeMenuItems(items),
+      addSpellCheckMenu
+    )
+  } finally {
+    setFloatingSidebarLock('context-menu', false)
+  }
 
   if (indices !== null) {
     const menuItem = findSubmenuItem(items, indices)

@@ -8,7 +8,9 @@ import { NoChanges } from './changes/no-changes'
 import { MultipleSelection } from './changes/multiple-selection'
 import { FilesChangedBadge } from './changes/files-changed-badge'
 import { SelectedCommits, CompareSidebar } from './history'
-import { Resizable } from './resizable'
+import { FloatingSidebarPanel } from './floating-sidebar-panel'
+import { Octicon } from './octicons'
+import * as octicons from './octicons/octicons.generated'
 import { TabBar } from './tab-bar'
 import {
   IRepositoryState,
@@ -226,12 +228,14 @@ export class RepositoryView extends React.Component<
     return (
       <TabBar selectedIndex={selectedTab} onTabClicked={this.onTabClicked}>
         <span className="with-indicator" id="changes-tab">
-          <span>Changes</span>
+          <Octicon className="sidebar-tab-icon" symbol={octicons.fileDiff} />
+          <span className="sidebar-tab-label">Changes</span>
           {this.renderChangesBadge()}
         </span>
 
         <div className="with-indicator" id="history-tab">
-          <span>History</span>
+          <Octicon className="sidebar-tab-icon" symbol={octicons.history} />
+          <span className="sidebar-tab-label">History</span>
         </div>
       </TabBar>
     )
@@ -423,18 +427,15 @@ export class RepositoryView extends React.Component<
   private renderSidebar(): JSX.Element {
     return (
       <FocusContainer onFocusWithinChanged={this.onSidebarFocusWithinChanged}>
-        <Resizable
-          id="repository-sidebar"
-          width={this.props.sidebarWidth.value}
-          maximumWidth={this.props.sidebarWidth.max}
-          minimumWidth={this.props.sidebarWidth.min}
+        <FloatingSidebarPanel
+          sidebarWidth={this.props.sidebarWidth}
           onReset={this.handleSidebarWidthReset}
           onResize={this.handleSidebarResize}
-          description="Repository sidebar"
+          lockExpanded={this.props.state.compareState.showBranchList}
+          tabs={this.renderTabs()}
         >
-          {this.renderTabs()}
           {this.renderSidebarContents()}
-        </Resizable>
+        </FloatingSidebarPanel>
       </FocusContainer>
     )
   }

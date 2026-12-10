@@ -40,6 +40,7 @@ import { TitleBar, ZoomInfo, FullScreenInfo } from './window'
 
 import { RepositoriesList } from './repositories-list'
 import { RepositoryView } from './repository'
+import { FloatingToolbarSidebarSection } from './floating-sidebar-panel'
 import { RenameBranch } from './rename-branch'
 import { DeleteBranch, DeleteRemoteBranch } from './delete-branch'
 import { CloningRepositoryView } from './cloning-repository'
@@ -4133,12 +4134,18 @@ export class App extends React.Component<IAppProps, IAppState> {
     }
 
     const width = clamp(this.state.sidebarWidth)
+    const isRepoFoldoutOpen =
+      this.state.currentFoldout !== null &&
+      this.state.currentFoldout.type === FoldoutType.Repository
 
     return (
       <Toolbar id="desktop-app-toolbar">
-        <div className="sidebar-section" style={{ width }}>
+        <FloatingToolbarSidebarSection
+          width={width}
+          isFoldoutOpen={isRepoFoldoutOpen}
+        >
           {this.renderRepositoryToolbarButton()}
-        </div>
+        </FloatingToolbarSidebarSection>
         {this.renderWorktreeToolbarButton()}
         {this.renderBranchToolbarButton()}
         {this.renderPushPullToolbarButton()}

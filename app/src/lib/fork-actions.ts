@@ -1,4 +1,5 @@
 import { Commit } from '../models/commit'
+import { expandFloatingSidebarNow } from './floating-sidebar'
 
 export interface IHistorySearchRequest {
   readonly query: string
@@ -10,6 +11,7 @@ let pendingHistorySearch: IHistorySearchRequest | null = null
 const historySearchListeners = new Set<HistorySearchListener>()
 
 export function requestHistorySearch(query: string): void {
+  expandFloatingSidebarNow()
   const request: IHistorySearchRequest = { query }
   pendingHistorySearch = request
   for (const listener of historySearchListeners) {
