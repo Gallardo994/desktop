@@ -282,12 +282,13 @@ export class FloatingSidebarPanel extends React.Component<
   }
 
   private renderTabsRow(): JSX.Element {
-    const { isFloating } = this.state
+    const { isFloating, isExpanded } = this.state
     return (
       <div className="sidebar-tabs-row">
         {this.props.tabs}
         <button
           type="button"
+          tabIndex={isFloating && !isExpanded ? -1 : 0}
           className={classNames('file-list-mode-toggle sidebar-mode-toggle', {
             floating: isFloating,
           })}
