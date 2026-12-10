@@ -21,7 +21,71 @@ let expandTimer: number | null = null
 let collapseTimer: number | null = null
 const activeZones = new Set<FloatingSidebarZone>()
 const activeLocks = new Set<string>()
+const zoneRectProviders = new Map<
+  FloatingSidebarZone,
+  () => DOMRect | undefined
+>()
 const listeners = new Set<FloatingSidebarListener>()
+
+let lastPointerX: number | null = null
+let lastPointerY: number | null = null
+let pointerTrackingAttached = false
+
+function attachPointerTracking(): void {
+  if (pointerTrackingAttached || typeof window === 'undefined') {
+    return
+  }
+  pointerTrackingAttached = true
+  const onPointer = (e: MouseEvent) => {
+    lastPointerX = e.clientX
+    lastPointerY = e.clientY
+  }
+  window.addEventListener('mousemove', onPointer, {
+    capture: true,
+    passive: true,
+  })
+  window.addEventListener('mousedown', onPointer, {
+    capture: true,
+    passive: true,
+  })
+}
+
+export function isLastPointerInsideRect(rect: DOMRect | undefined): boolean {
+  if (rect == null || lastPointerX === null || lastPointerY === null) {
+    return false
+  }
+  return (
+    lastPointerX >= rect.left &&
+    lastPointerX <= rect.right &&
+    lastPointerY >= rect.top &&
+    lastPointerY <= rect.bottom
+  )
+}
+
+export function registerFloatingSidebarZone(
+  zone: FloatingSidebarZone,
+  getRect: () => DOMRect | undefined
+): () => void {
+  attachPointerTracking()
+  zoneRectProviders.set(zone, getRect)
+  return () => {
+    if (zoneRectProviders.get(zone) === getRect) {
+      zoneRectProviders.delete(zone)
+    }
+  }
+}
+
+function reconcileActiveZonesFromPointer(): void {
+  if (lastPointerX === null || lastPointerY === null) {
+    return
+  }
+  activeZones.clear()
+  for (const [zone, getRect] of zoneRectProviders) {
+    if (isLastPointerInsideRect(getRect())) {
+      activeZones.add(zone)
+    }
+  }
+}
 
 function readInitialFloating(): boolean {
   if (typeof localStorage === 'undefined') {
@@ -172,6 +236,8 @@ export function setFloatingSidebarLock(key: string, locked: boolean): void {
   if (!activeLocks.delete(key)) {
     return
   }
+
+  reconcileActiveZonesFromPointer()
 
   if (
     isFloatingState &&
