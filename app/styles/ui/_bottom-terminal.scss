@@ -1373,3 +1373,96 @@ dialog#cherry-pick-by-sha {
     }
   }
 }
+
+#reset-to-commit {
+  width: 480px;
+
+  .reset-commit-target-row {
+    margin-bottom: var(--spacing-half);
+    font-size: var(--font-size);
+    color: var(--text-color);
+  }
+
+  .reset-commit-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    margin-bottom: var(--spacing);
+    background-color: var(--box-alt-background-color);
+    border: 1px solid var(--box-border-color);
+    border-radius: var(--border-radius);
+  }
+
+  .reset-commit-sha {
+    font-family: var(--font-family-monospace);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background-color: var(--background-color);
+    border: 1px solid var(--box-border-color);
+    color: var(--link-button-color);
+    flex-shrink: 0;
+  }
+
+  .reset-commit-summary {
+    font-weight: 600;
+    color: var(--text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .reset-commit-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: var(--spacing);
+    padding: 8px 10px;
+    border-radius: var(--border-radius);
+    font-size: 11.5px;
+    line-height: 1.45;
+
+    .octicon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    code {
+      font-family: var(--font-family-monospace);
+      font-size: 11px;
+    }
+
+    &.danger {
+      background-color: rgba(242, 139, 130, 0.12);
+      border: 1px solid rgba(242, 139, 130, 0.4);
+      color: var(--text-color);
+
+      .octicon {
+        color: #f28b82;
+      }
+    }
+
+    &.info {
+      background-color: rgba(138, 180, 248, 0.1);
+      border: 1px solid rgba(138, 180, 248, 0.3);
+      color: var(--text-secondary-color);
+
+      .octicon {
+        color: #8ab4f8;
+      }
+    }
+  }
+
+  .button-group.destructive {
+    button[type='button'] {
+      background-color: var(--color-deleted);
+      border-color: var(--color-deleted);
+      color: #ffffff;
+
+      &:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+    }
+  }
+}

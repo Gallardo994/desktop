@@ -802,13 +802,10 @@ export class CommitList extends React.Component<
     const canBeUndone =
       this.props.canUndoCommits === true && isLocal && row === 0
     const canBeAmended = this.props.canAmendCommits === true && row === 0
-    // The user can reset to any commit up to the first non-local one (included).
-    // They cannot reset to the most recent commit... because they're already
-    // in it.
-    const isResettableCommit =
-      row > 0 && row <= this.props.localCommitSHAs.length
     const canBeResetTo =
-      this.props.canResetToCommits === true && isResettableCommit
+      this.props.canResetToCommits === true &&
+      this.props.isMultiCommitOperationInProgress !== true &&
+      this.props.isAssistedCommitRepositoryLocked !== true
     const canBeCheckedOut = row > 0 //Cannot checkout the current commit
 
     let viewOnGitHubLabel = 'View on GitHub'
@@ -843,7 +840,7 @@ export class CommitList extends React.Component<
     }
 
     items.push({
-      label: __DARWIN__ ? 'Reset to Commit…' : 'Reset to commit…',
+      label: __DARWIN__ ? 'Reset to This Commit…' : 'Reset to this commit…',
       action: () => {
         if (this.props.onResetToCommit) {
           this.props.onResetToCommit(commit)
