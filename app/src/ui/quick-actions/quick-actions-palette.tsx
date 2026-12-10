@@ -16,10 +16,12 @@ import {
   saveWorkingTreePatch,
 } from '../../lib/git/patch-actions'
 import {
+  getHistoryFilesFloating,
   getSkipTrashOnDiscard,
   getUseGitStagingArea,
   requestBranchCleanup,
   requestCherryPickBySha,
+  setHistoryFilesFloating,
   setSkipTrashOnDiscard,
   setUseGitStagingArea,
 } from '../../lib/fork-actions'
@@ -361,6 +363,17 @@ export class QuickActionsPalette extends React.Component<
           ? 'Checkboxes sync with Git index'
           : 'Checkboxes are visual-only (default)',
         run: () => setUseGitStagingArea(!getUseGitStagingArea()),
+      },
+      {
+        id: 'action:toggle-history-files-floating',
+        category: 'Action',
+        label: getHistoryFilesFloating()
+          ? 'Switch History File List to Fixed Mode'
+          : 'Switch History File List to Floating Mode',
+        detail: getHistoryFilesFloating()
+          ? 'Currently floating icon rail (expands on hover)'
+          : 'Currently pinned side panel',
+        run: () => setHistoryFilesFloating(!getHistoryFilesFloating()),
       }
     )
 

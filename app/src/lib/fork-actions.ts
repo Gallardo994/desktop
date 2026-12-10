@@ -173,3 +173,42 @@ export function subscribeUseGitStagingArea(
     useGitStagingAreaListeners.delete(listener)
   }
 }
+
+const HISTORY_FILES_FLOATING_KEY = 'history-files-floating-mode'
+let historyFilesFloatingFallback = false
+type HistoryFilesFloatingListener = (floating: boolean) => void
+const historyFilesFloatingListeners = new Set<HistoryFilesFloatingListener>()
+
+export function getHistoryFilesFloating(): boolean {
+  if (typeof localStorage === 'undefined') {
+    return historyFilesFloatingFallback
+  }
+  try {
+    return localStorage.getItem(HISTORY_FILES_FLOATING_KEY) === 'true'
+  } catch {
+    return historyFilesFloatingFallback
+  }
+}
+
+export function setHistoryFilesFloating(floating: boolean): void {
+  historyFilesFloatingFallback = floating
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(HISTORY_FILES_FLOATING_KEY, String(floating))
+    } catch {
+      // ignore storage errors
+    }
+  }
+  for (const listener of historyFilesFloatingListeners) {
+    listener(floating)
+  }
+}
+
+export function subscribeHistoryFilesFloating(
+  listener: HistoryFilesFloatingListener
+): () => void {
+  historyFilesFloatingListeners.add(listener)
+  return () => {
+    historyFilesFloatingListeners.delete(listener)
+  }
+}
