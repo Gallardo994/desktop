@@ -214,3 +214,74 @@ export function subscribeHistoryFilesFloating(
     historyFilesFloatingListeners.delete(listener)
   }
 }
+
+const FLOATING_EXPAND_DELAY_KEY = 'floating-pane-expand-delay-ms'
+const FLOATING_COLLAPSE_DELAY_KEY = 'floating-pane-collapse-delay-ms'
+
+export const DEFAULT_FLOATING_EXPAND_DELAY_MS = 60
+export const DEFAULT_FLOATING_COLLAPSE_DELAY_MS = 350
+export const MAX_FLOATING_DELAY_MS = 2000
+
+let floatingExpandDelayFallback = DEFAULT_FLOATING_EXPAND_DELAY_MS
+let floatingCollapseDelayFallback = DEFAULT_FLOATING_COLLAPSE_DELAY_MS
+
+function clampDelayMs(ms: number, fallback: number): number {
+  if (!Number.isFinite(ms)) {
+    return fallback
+  }
+  return Math.max(0, Math.min(MAX_FLOATING_DELAY_MS, Math.round(ms)))
+}
+
+export function getFloatingExpandDelayMs(): number {
+  if (typeof localStorage === 'undefined') {
+    return floatingExpandDelayFallback
+  }
+  try {
+    const raw = localStorage.getItem(FLOATING_EXPAND_DELAY_KEY)
+    if (raw === null) {
+      return DEFAULT_FLOATING_EXPAND_DELAY_MS
+    }
+    return clampDelayMs(Number(raw), DEFAULT_FLOATING_EXPAND_DELAY_MS)
+  } catch {
+    return floatingExpandDelayFallback
+  }
+}
+
+export function setFloatingExpandDelayMs(ms: number): void {
+  const clamped = clampDelayMs(ms, DEFAULT_FLOATING_EXPAND_DELAY_MS)
+  floatingExpandDelayFallback = clamped
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(FLOATING_EXPAND_DELAY_KEY, String(clamped))
+    } catch {
+      // ignore storage errors
+    }
+  }
+}
+
+export function getFloatingCollapseDelayMs(): number {
+  if (typeof localStorage === 'undefined') {
+    return floatingCollapseDelayFallback
+  }
+  try {
+    const raw = localStorage.getItem(FLOATING_COLLAPSE_DELAY_KEY)
+    if (raw === null) {
+      return DEFAULT_FLOATING_COLLAPSE_DELAY_MS
+    }
+    return clampDelayMs(Number(raw), DEFAULT_FLOATING_COLLAPSE_DELAY_MS)
+  } catch {
+    return floatingCollapseDelayFallback
+  }
+}
+
+export function setFloatingCollapseDelayMs(ms: number): void {
+  const clamped = clampDelayMs(ms, DEFAULT_FLOATING_COLLAPSE_DELAY_MS)
+  floatingCollapseDelayFallback = clamped
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(FLOATING_COLLAPSE_DELAY_KEY, String(clamped))
+    } catch {
+      // ignore storage errors
+    }
+  }
+}

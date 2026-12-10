@@ -5,8 +5,15 @@ import { LinkButton } from '../lib/link-button'
 import { SamplesURL } from '../../lib/stats'
 import { isWindowsOpenSSHAvailable } from '../../lib/ssh/ssh'
 import {
+  DEFAULT_FLOATING_COLLAPSE_DELAY_MS,
+  DEFAULT_FLOATING_EXPAND_DELAY_MS,
+  getFloatingCollapseDelayMs,
+  getFloatingExpandDelayMs,
   getSkipTrashOnDiscard,
   getUseGitStagingArea,
+  MAX_FLOATING_DELAY_MS,
+  setFloatingCollapseDelayMs,
+  setFloatingExpandDelayMs,
   setSkipTrashOnDiscard,
   setUseGitStagingArea,
 } from '../../lib/fork-actions'
@@ -28,6 +35,8 @@ interface IAdvancedPreferencesState {
   readonly useExternalCredentialHelper: boolean
   readonly skipTrashOnDiscard: boolean
   readonly useGitStagingArea: boolean
+  readonly floatingExpandDelayMs: number
+  readonly floatingCollapseDelayMs: number
 }
 
 export class Advanced extends React.Component<
@@ -43,6 +52,8 @@ export class Advanced extends React.Component<
       useExternalCredentialHelper: this.props.useExternalCredentialHelper,
       skipTrashOnDiscard: getSkipTrashOnDiscard(),
       useGitStagingArea: getUseGitStagingArea(),
+      floatingExpandDelayMs: getFloatingExpandDelayMs(),
+      floatingCollapseDelayMs: getFloatingCollapseDelayMs(),
     }
   }
 
@@ -98,6 +109,39 @@ export class Advanced extends React.Component<
     const value = event.currentTarget.checked
     setUseGitStagingArea(value)
     this.setState({ useGitStagingArea: value })
+  }
+
+  private onFloatingExpandDelayChanged = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const parsed = Number(event.currentTarget.value)
+    if (!Number.isFinite(parsed)) {
+      return
+    }
+    const clamped = Math.max(0, Math.min(MAX_FLOATING_DELAY_MS, Math.round(parsed)))
+    setFloatingExpandDelayMs(clamped)
+    this.setState({ floatingExpandDelayMs: clamped })
+  }
+
+  private onFloatingCollapseDelayChanged = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const parsed = Number(event.currentTarget.value)
+    if (!Number.isFinite(parsed)) {
+      return
+    }
+    const clamped = Math.max(0, Math.min(MAX_FLOATING_DELAY_MS, Math.round(parsed)))
+    setFloatingCollapseDelayMs(clamped)
+    this.setState({ floatingCollapseDelayMs: clamped })
+  }
+
+  private onResetFloatingDelays = () => {
+    setFloatingExpandDelayMs(DEFAULT_FLOATING_EXPAND_DELAY_MS)
+    setFloatingCollapseDelayMs(DEFAULT_FLOATING_COLLAPSE_DELAY_MS)
+    this.setState({
+      floatingExpandDelayMs: DEFAULT_FLOATING_EXPAND_DELAY_MS,
+      floatingCollapseDelayMs: DEFAULT_FLOATING_COLLAPSE_DELAY_MS,
+    })
   }
 
   private reportDesktopUsageLabel() {
@@ -196,6 +240,79 @@ export class Advanced extends React.Component<
               Ticking or unticking files and diff lines in the Changes tab
               stages or unstages them directly in the Git index instead of
               tracking selection only in memory.
+            </p>
+          </div>
+        </div>
+        <div className="advanced-section">
+          <h2>Floating panes</h2>
+          <div className="floating-delay-settings">
+            <label className="floating-delay-row">
+              <span className="floating-delay-label">Hover expand delay</span>
+              <input
+                type="range"
+                className="floating-delay-slider"
+                min={0}
+                max={500}
+                step={10}
+                value={Math.min(500, this.state.floatingExpandDelayMs)}
+                onChange={this.onFloatingExpandDelayChanged}
+              />
+              <span className="floating-delay-input-wrap">
+                <input
+                  type="number"
+                  className="floating-delay-number"
+                  min={0}
+                  max={MAX_FLOATING_DELAY_MS}
+                  step={10}
+                  value={this.state.floatingExpandDelayMs}
+                  onChange={this.onFloatingExpandDelayChanged}
+                />
+                <span className="floating-delay-unit">ms</span>
+              </span>
+            </label>
+            <label className="floating-delay-row">
+              <span className="floating-delay-label">
+                Hover collapse debounce
+              </span>
+              <input
+                type="range"
+                className="floating-delay-slider"
+                min={0}
+                max={1500}
+                step={10}
+                value={Math.min(1500, this.state.floatingCollapseDelayMs)}
+                onChange={this.onFloatingCollapseDelayChanged}
+              />
+              <span className="floating-delay-input-wrap">
+                <input
+                  type="number"
+                  className="floating-delay-number"
+                  min={0}
+                  max={MAX_FLOATING_DELAY_MS}
+                  step={10}
+                  value={this.state.floatingCollapseDelayMs}
+                  onChange={this.onFloatingCollapseDelayChanged}
+                />
+                <span className="floating-delay-unit">ms</span>
+              </span>
+            </label>
+          </div>
+          <div className="settings-description floating-delay-description">
+            <p>
+              Controls how long floating panes wait before expanding on hover
+              and collapsing after the pointer leaves. Clicking outside always
+              collapses immediately.
+              {(this.state.floatingExpandDelayMs !==
+                DEFAULT_FLOATING_EXPAND_DELAY_MS ||
+                this.state.floatingCollapseDelayMs !==
+                  DEFAULT_FLOATING_COLLAPSE_DELAY_MS) && (
+                <>
+                  {' '}
+                  <LinkButton onClick={this.onResetFloatingDelays}>
+                    Reset to defaults
+                  </LinkButton>
+                </>
+              )}
             </p>
           </div>
         </div>

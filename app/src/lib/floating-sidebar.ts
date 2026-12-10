@@ -1,8 +1,11 @@
+import {
+  getFloatingCollapseDelayMs,
+  getFloatingExpandDelayMs,
+} from './fork-actions'
+
 const SIDEBAR_FLOATING_KEY = 'repository-sidebar-floating-mode'
 
 export const SIDEBAR_COLLAPSED_WIDTH = 48
-const SIDEBAR_EXPAND_DELAY_MS = 60
-const SIDEBAR_COLLAPSE_DEBOUNCE_MS = 350
 
 export type FloatingSidebarZone = 'toolbar' | 'sidebar'
 
@@ -198,7 +201,7 @@ function scheduleCollapse(): void {
       isExpandedState = false
       emit()
     }
-  }, SIDEBAR_COLLAPSE_DEBOUNCE_MS)
+  }, getFloatingCollapseDelayMs())
 }
 
 export function getSidebarFloating(): boolean {
@@ -254,7 +257,7 @@ export function onFloatingSidebarPointerEnter(zone: FloatingSidebarZone): void {
         isExpandedState = true
         emit()
       }
-    }, SIDEBAR_EXPAND_DELAY_MS)
+    }, getFloatingExpandDelayMs())
   }
 }
 
