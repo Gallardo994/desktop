@@ -25,6 +25,10 @@ import {
   setSkipTrashOnDiscard,
   setUseGitStagingArea,
 } from '../../lib/fork-actions'
+import {
+  getSidebarFloating,
+  toggleSidebarFloating,
+} from '../../lib/floating-sidebar'
 
 export interface IQuickActionItem {
   readonly id: string
@@ -374,6 +378,17 @@ export class QuickActionsPalette extends React.Component<
           ? 'Currently floating icon rail (expands on hover)'
           : 'Currently pinned side panel',
         run: () => setHistoryFilesFloating(!getHistoryFilesFloating()),
+      },
+      {
+        id: 'action:toggle-sidebar-floating',
+        category: 'Action',
+        label: getSidebarFloating()
+          ? 'Switch Left Sidebar to Fixed Mode'
+          : 'Switch Left Sidebar to Floating Mode',
+        detail: getSidebarFloating()
+          ? 'Currently floating icon rail (expands on hover)'
+          : 'Currently pinned left sidebar',
+        run: () => toggleSidebarFloating(),
       }
     )
 
