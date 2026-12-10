@@ -9,6 +9,7 @@ import {
   IFloatingSidebarState,
   onFloatingSidebarPointerEnter,
   onFloatingSidebarPointerLeave,
+  registerFloatingSidebarZone,
   setFloatingSidebarLock,
   setFloatingSidebarResizing,
   SIDEBAR_COLLAPSED_WIDTH,
@@ -42,7 +43,9 @@ export class FloatingToolbarSidebarSection extends React.Component<
   IFloatingToolbarSidebarSectionProps,
   IFloatingSidebarState
 > {
+  private readonly drawerRef = React.createRef<HTMLDivElement>()
   private unsubscribe: (() => void) | null = null
+  private unregisterZone: (() => void) | null = null
 
   public constructor(props: IFloatingToolbarSidebarSectionProps) {
     super(props)
@@ -51,6 +54,9 @@ export class FloatingToolbarSidebarSection extends React.Component<
 
   public componentDidMount(): void {
     this.unsubscribe = subscribeFloatingSidebar(state => this.setState(state))
+    this.unregisterZone = registerFloatingSidebarZone('toolbar', () =>
+      this.drawerRef.current?.getBoundingClientRect()
+    )
     if (this.props.isFoldoutOpen) {
       setFloatingSidebarLock('foldout', true)
       expandFloatingSidebarNow()
@@ -71,6 +77,8 @@ export class FloatingToolbarSidebarSection extends React.Component<
   public componentWillUnmount(): void {
     this.unsubscribe?.()
     this.unsubscribe = null
+    this.unregisterZone?.()
+    this.unregisterZone = null
     setFloatingSidebarLock('foldout', false)
     onFloatingSidebarPointerLeave('toolbar')
   }
@@ -107,6 +115,7 @@ export class FloatingToolbarSidebarSection extends React.Component<
         style={{ width: SIDEBAR_COLLAPSED_WIDTH }}
       >
         <div
+          ref={this.drawerRef}
           className={classNames('sidebar-section-floating-drawer', {
             expanded: isExpanded || isFoldoutOpen,
             collapsed: !isExpanded && !isFoldoutOpen,
@@ -139,6 +148,7 @@ export class FloatingSidebarPanel extends React.Component<
 > {
   private readonly drawerRef = React.createRef<HTMLDivElement>()
   private unsubscribe: (() => void) | null = null
+  private unregisterZone: (() => void) | null = null
   private startX: number | null = null
   private startWidth: number | null = null
   private blurRafId: number | null = null
@@ -150,6 +160,9 @@ export class FloatingSidebarPanel extends React.Component<
 
   public componentDidMount(): void {
     this.unsubscribe = subscribeFloatingSidebar(state => this.setState(state))
+    this.unregisterZone = registerFloatingSidebarZone('sidebar', () =>
+      this.drawerRef.current?.getBoundingClientRect()
+    )
     if (this.props.lockExpanded) {
       setFloatingSidebarLock('compare-branch-list', true)
     }
@@ -167,6 +180,8 @@ export class FloatingSidebarPanel extends React.Component<
   public componentWillUnmount(): void {
     this.unsubscribe?.()
     this.unsubscribe = null
+    this.unregisterZone?.()
+    this.unregisterZone = null
     this.stopGlobalResizeListeners()
     if (this.blurRafId !== null) {
       window.cancelAnimationFrame(this.blurRafId)

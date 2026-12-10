@@ -7,6 +7,7 @@ import {
   setHistoryFilesFloating,
   subscribeHistoryFilesFloating,
 } from '../../lib/fork-actions'
+import { isLastPointerInsideRect } from '../../lib/floating-sidebar'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
 import { Resizable } from '../resizable'
@@ -59,6 +60,9 @@ export class HistoryFileListPanel extends React.Component<
 
   public componentDidUpdate(prevProps: IHistoryFileListPanelProps): void {
     if (prevProps.lockExpanded && !this.props.lockExpanded) {
+      this.isPointerInside = isLastPointerInsideRect(
+        this.drawerRef.current?.getBoundingClientRect()
+      )
       if (
         this.state.isFloating &&
         this.state.isOverlayOpen &&
