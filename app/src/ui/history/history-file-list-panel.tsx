@@ -231,25 +231,28 @@ export class HistoryFileListPanel extends React.Component<
     }
 
     const filesPlural = fileCount === 1 ? 'file' : 'files'
-
-    if (isFloating && !isOverlayOpen) {
-      return (
-        <div
-          className="file-list-header history-file-list-header compact"
-          title={`${fileCount} changed ${filesPlural} — hover to expand`}
-        >
-          <span className="file-list-compact-count">{fileCount}</span>
-        </div>
-      )
-    }
+    const isCollapsed = isFloating && !isOverlayOpen
 
     return (
-      <div className="file-list-header history-file-list-header">
+      <div
+        className={classNames('file-list-header history-file-list-header', {
+          compact: isCollapsed,
+        })}
+        title={
+          isCollapsed
+            ? `${fileCount} changed ${filesPlural} — hover to expand`
+            : undefined
+        }
+      >
         <span className="file-list-header-title">
-          {fileCount} changed {filesPlural}
+          <span className="file-list-header-count">{fileCount}</span>
+          <span className="file-list-header-suffix">
+            {` changed ${filesPlural}`}
+          </span>
         </span>
         <button
           type="button"
+          tabIndex={isCollapsed ? -1 : 0}
           className={classNames('file-list-mode-toggle', {
             floating: isFloating,
           })}
