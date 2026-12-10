@@ -30,24 +30,76 @@ const listeners = new Set<FloatingSidebarListener>()
 let lastPointerX: number | null = null
 let lastPointerY: number | null = null
 let pointerTrackingAttached = false
+let collapseImmediatelyOnUnlock = false
+
+function isInsideRegisteredZone(x: number, y: number): boolean {
+  for (const getRect of zoneRectProviders.values()) {
+    const rect = getRect()
+    if (
+      rect != null &&
+      x >= rect.left &&
+      x <= rect.right &&
+      y >= rect.top &&
+      y <= rect.bottom
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
+function isTargetInsideOpenFoldoutContent(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest('#foldout-container .foldout') !== null
+  )
+}
 
 function attachPointerTracking(): void {
   if (pointerTrackingAttached || typeof window === 'undefined') {
     return
   }
   pointerTrackingAttached = true
-  const onPointer = (e: MouseEvent) => {
-    lastPointerX = e.clientX
-    lastPointerY = e.clientY
-  }
-  window.addEventListener('mousemove', onPointer, {
-    capture: true,
-    passive: true,
-  })
-  window.addEventListener('mousedown', onPointer, {
-    capture: true,
-    passive: true,
-  })
+  window.addEventListener(
+    'mousemove',
+    (e: MouseEvent) => {
+      lastPointerX = e.clientX
+      lastPointerY = e.clientY
+    },
+    { capture: true, passive: true }
+  )
+  window.addEventListener(
+    'mousedown',
+    (e: MouseEvent) => {
+      lastPointerX = e.clientX
+      lastPointerY = e.clientY
+
+      if (!isFloatingState || !isExpandedState || isResizingState) {
+        return
+      }
+
+      if (
+        isInsideRegisteredZone(e.clientX, e.clientY) ||
+        isTargetInsideOpenFoldoutContent(e.target)
+      ) {
+        collapseImmediatelyOnUnlock = false
+        return
+      }
+
+      if (activeLocks.has('foldout')) {
+        collapseImmediatelyOnUnlock = true
+        return
+      }
+
+      if (activeLocks.has('context-menu')) {
+        return
+      }
+
+      activeLocks.delete('input-focus')
+      collapseFloatingSidebarNow()
+    },
+    { capture: true, passive: true }
+  )
 }
 
 export function isLastPointerInsideRect(rect: DOMRect | undefined): boolean {
@@ -246,8 +298,16 @@ export function setFloatingSidebarLock(key: string, locked: boolean): void {
     activeLocks.size === 0 &&
     !isResizingState
   ) {
-    scheduleCollapse()
+    if (collapseImmediatelyOnUnlock) {
+      collapseImmediatelyOnUnlock = false
+      collapseFloatingSidebarNow()
+    } else {
+      scheduleCollapse()
+    }
+    return
   }
+
+  collapseImmediatelyOnUnlock = false
 }
 
 export function setFloatingSidebarResizing(

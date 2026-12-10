@@ -56,6 +56,10 @@ export class HistoryFileListPanel extends React.Component<
     this.unsubscribeFloating = subscribeHistoryFilesFloating(
       this.onFloatingModeChanged
     )
+    window.addEventListener('mousedown', this.onWindowMouseDown, {
+      capture: true,
+      passive: true,
+    })
   }
 
   public componentDidUpdate(prevProps: IHistoryFileListPanelProps): void {
@@ -77,8 +81,35 @@ export class HistoryFileListPanel extends React.Component<
   public componentWillUnmount(): void {
     this.unsubscribeFloating?.()
     this.unsubscribeFloating = null
+    window.removeEventListener('mousedown', this.onWindowMouseDown, true)
     this.clearTimers()
     this.stopGlobalResizeListeners()
+  }
+
+  private onWindowMouseDown = (e: MouseEvent): void => {
+    if (
+      !this.state.isFloating ||
+      !this.state.isOverlayOpen ||
+      this.state.isResizing ||
+      this.props.lockExpanded
+    ) {
+      return
+    }
+
+    const rect = this.drawerRef.current?.getBoundingClientRect()
+    if (
+      rect != null &&
+      e.clientX >= rect.left &&
+      e.clientX <= rect.right &&
+      e.clientY >= rect.top &&
+      e.clientY <= rect.bottom
+    ) {
+      return
+    }
+
+    this.isPointerInside = false
+    this.clearTimers()
+    this.setState({ isOverlayOpen: false })
   }
 
   private onFloatingModeChanged = (isFloating: boolean): void => {
