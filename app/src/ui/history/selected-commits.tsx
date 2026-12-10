@@ -27,10 +27,10 @@ import { getDefaultFileAction } from '../lib/default-file-action'
 import { ThrottledScheduler } from '../lib/throttled-scheduler'
 
 import { Dispatcher } from '../dispatcher'
-import { Resizable } from '../resizable'
 import { showContextualMenu } from '../../lib/menu-item'
 
 import { FileList } from './file-list'
+import { HistoryFileListPanel } from './history-file-list-panel'
 import { SeamlessDiffSwitcher } from '../diff/seamless-diff-switcher'
 import { getDotComAPIEndpoint } from '../../lib/api'
 import { IMenuItem } from '../../lib/menu-item'
@@ -94,6 +94,7 @@ interface ISelectedCommitsProps {
 
 interface ISelectedCommitsState {
   readonly isExpanded: boolean
+  readonly isFileContextMenuOpen: boolean
 }
 
 /** The History component. Contains the commit list, commit summary, and diff. */
@@ -102,12 +103,14 @@ export class SelectedCommits extends React.Component<
   ISelectedCommitsState
 > {
   private readonly loadChangedFilesScheduler = new ThrottledScheduler(200)
+  private isUnmounted = false
 
   public constructor(props: ISelectedCommitsProps) {
     super(props)
 
     this.state = {
       isExpanded: false,
+      isFileContextMenuOpen: false,
     }
   }
 
@@ -135,6 +138,7 @@ export class SelectedCommits extends React.Component<
   }
 
   public componentWillUnmount() {
+    this.isUnmounted = true
     this.loadChangedFilesScheduler.clear()
   }
 
@@ -258,27 +262,14 @@ export class SelectedCommits extends React.Component<
     const availableWidth = clamp(this.props.commitSummaryWidth) - 1
 
     return (
-      <>
-        {this.renderFileHeader()}
-        <FileList
-          files={files}
-          onSelectedFileChanged={this.onFileSelected}
-          selectedFile={this.props.selectedFile}
-          availableWidth={availableWidth}
-          onContextMenu={this.onContextMenu}
-          onRowDoubleClick={this.onRowDoubleClick}
-        />
-      </>
-    )
-  }
-
-  private renderFileHeader() {
-    const fileCount = this.props.changesetData.files.length
-    const filesPlural = fileCount === 1 ? 'file' : 'files'
-    return (
-      <div className="file-list-header">
-        {fileCount} changed {filesPlural}
-      </div>
+      <FileList
+        files={files}
+        onSelectedFileChanged={this.onFileSelected}
+        selectedFile={this.props.selectedFile}
+        availableWidth={availableWidth}
+        onContextMenu={this.onContextMenu}
+        onRowDoubleClick={this.onRowDoubleClick}
+      />
     )
   }
 
@@ -310,16 +301,15 @@ export class SelectedCommits extends React.Component<
       <div id="history" className={className}>
         {this.renderCommitSummary(selectedCommits)}
         <div className="commit-details">
-          <Resizable
-            width={commitSummaryWidth.value}
-            minimumWidth={commitSummaryWidth.min}
-            maximumWidth={commitSummaryWidth.max}
+          <HistoryFileListPanel
+            commitSummaryWidth={commitSummaryWidth}
+            fileCount={this.props.changesetData.files.length}
             onResize={this.onCommitSummaryResize}
             onReset={this.onCommitSummaryReset}
-            description="Selected commit file list"
+            lockExpanded={this.state.isFileContextMenuOpen}
           >
             {this.renderFileList()}
-          </Resizable>
+          </HistoryFileListPanel>
           {this.renderDiff()}
         </div>
         {this.renderDragOverlay()}
@@ -382,7 +372,7 @@ export class SelectedCommits extends React.Component<
     const fullPath = Path.join(repository.path, file.path)
     const fileExistsOnDisk = await pathExists(fullPath)
     if (!fileExistsOnDisk) {
-      showContextualMenu([
+      await this.showFileContextMenu([
         {
           label: __DARWIN__
             ? 'File Does Not Exist on Disk'
@@ -459,7 +449,20 @@ export class SelectedCommits extends React.Component<
         this.props.selectedCommits.length > 0,
     })
 
-    showContextualMenu(items)
+    await this.showFileContextMenu(items)
+  }
+
+  private async showFileContextMenu(items: ReadonlyArray<IMenuItem>) {
+    if (!this.isUnmounted) {
+      this.setState({ isFileContextMenuOpen: true })
+    }
+    try {
+      await showContextualMenu(items)
+    } finally {
+      if (!this.isUnmounted) {
+        this.setState({ isFileContextMenuOpen: false })
+      }
+    }
   }
 
   private onViewOnGitHub = (sha: string, file: CommittedFileChange) => {
