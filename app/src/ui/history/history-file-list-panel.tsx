@@ -3,6 +3,8 @@ import classNames from 'classnames'
 import { IConstrainedValue } from '../../lib/app-state'
 import { clamp } from '../../lib/clamp'
 import {
+  getFloatingCollapseDelayMs,
+  getFloatingExpandDelayMs,
   getHistoryFilesFloating,
   setHistoryFilesFloating,
   subscribeHistoryFilesFloating,
@@ -13,8 +15,6 @@ import * as octicons from '../octicons/octicons.generated'
 import { Resizable } from '../resizable'
 
 const COLLAPSED_RAIL_WIDTH = 40
-const EXPAND_DELAY_MS = 60
-const COLLAPSE_DEBOUNCE_MS = 350
 
 interface IHistoryFileListPanelProps {
   readonly commitSummaryWidth: IConstrainedValue
@@ -160,7 +160,7 @@ export class HistoryFileListPanel extends React.Component<
       ) {
         this.setState({ isOverlayOpen: false })
       }
-    }, COLLAPSE_DEBOUNCE_MS)
+    }, getFloatingCollapseDelayMs())
   }
 
   private onMouseEnter = (): void => {
@@ -177,7 +177,7 @@ export class HistoryFileListPanel extends React.Component<
         if (this.isPointerInside && this.state.isFloating) {
           this.setState({ isOverlayOpen: true })
         }
-      }, EXPAND_DELAY_MS)
+      }, getFloatingExpandDelayMs())
     }
   }
 
