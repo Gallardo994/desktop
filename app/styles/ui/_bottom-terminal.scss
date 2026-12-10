@@ -1879,36 +1879,41 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
   }
 
   #compare-view {
-    .compare-form {
-      overflow: hidden;
-      max-height: 60px;
-      opacity: 1;
-      transition: max-height 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        opacity 160ms ease 40ms,
-        padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        border-bottom-width 240ms ease;
-    }
-
+    .compare-form,
     .history-commit-search {
       overflow: hidden;
-      max-height: 76px;
+
+      .fancy-text-box-component {
+        overflow: hidden;
+
+        .fancy-octicon {
+          flex-shrink: 0;
+          transition: opacity 200ms ease,
+            padding-left 240ms cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .text-box-component {
+          flex: 1 1 0;
+          min-width: 0;
+          overflow: hidden;
+          opacity: 1;
+          transition: opacity 160ms ease 40ms;
+        }
+      }
+    }
+
+    .history-commit-search-meta {
+      overflow: hidden;
       opacity: 1;
-      transition: max-height 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        opacity 160ms ease 40ms,
-        padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        border-bottom-width 240ms ease;
+      transition: opacity 150ms ease 40ms;
     }
 
     .merge-status,
     .merge-cta,
     .tab-bar {
       overflow: hidden;
-      max-height: 90px;
       opacity: 1;
-      transition: max-height 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        opacity 160ms ease 40ms,
-        padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        border-width 240ms ease;
+      transition: opacity 150ms ease 40ms;
     }
   }
 
@@ -1940,12 +1945,16 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
   .changes-list-container {
     .header {
       overflow: hidden;
-      max-height: 80px;
-      opacity: 1;
-      transition: max-height 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        opacity 160ms ease 40ms,
-        padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-        border-bottom-width 240ms ease;
+
+      .changes-list-check-all label,
+      .filter-box-container .text-box-component {
+        opacity: 1;
+        transition: opacity 160ms ease 40ms;
+      }
+
+      .changes-list-check-all {
+        transition: padding-left 240ms cubic-bezier(0.25, 0.8, 0.25, 1);
+      }
     }
 
     .file {
@@ -2047,20 +2056,27 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
 
     #compare-view {
       .compare-form,
-      .history-commit-search,
+      .history-commit-search {
+        .fancy-text-box-component {
+          .fancy-octicon {
+            padding-left: 9px;
+          }
+
+          .text-box-component {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 120ms ease;
+          }
+        }
+      }
+
+      .history-commit-search-meta,
       .merge-status,
       .merge-cta,
       .tab-bar {
-        max-height: 0;
         opacity: 0;
-        padding-top: 0;
-        padding-bottom: 0;
-        border-width: 0;
         pointer-events: none;
-        transition: max-height 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-          opacity 130ms ease,
-          padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-          border-width 240ms ease;
+        transition: opacity 120ms ease;
       }
     }
 
@@ -2119,16 +2135,21 @@ body.theme-dark .history-file-list-floating-drawer.expanded {
 
     .changes-list-container {
       .header {
-        max-height: 0;
-        opacity: 0;
-        padding-top: 0;
-        padding-bottom: 0;
-        border-bottom-width: 0;
-        pointer-events: none;
-        transition: max-height 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-          opacity 130ms ease,
-          padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-          border-bottom-width 240ms ease;
+        .changes-list-check-all {
+          padding-left: 7px;
+
+          label {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 120ms ease;
+          }
+        }
+
+        .filter-box-container .text-box-component {
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 120ms ease;
+        }
       }
 
       .no-changes-filtered {
