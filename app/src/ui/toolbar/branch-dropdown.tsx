@@ -30,8 +30,9 @@ import { TooltippedContent } from '../lib/tooltipped-content'
 import { IMenuItem } from '../../lib/menu-item'
 import {
   clearRecordedBaseBranch,
-  getBaseBranchStatus,
+  getBaseBranchStatusResult,
   IBaseBranchStatus,
+  setNoRecordedBaseBranch,
   setRecordedBaseBranch,
 } from '../../lib/git/base-branch-status'
 import { BranchType, Branch } from '../../models/branch'
@@ -97,6 +98,7 @@ interface IBranchDropdownProps {
 
 interface IBranchDropdownState {
   readonly baseBranchStatus: IBaseBranchStatus | null
+  readonly isBaseBranchNone: boolean
 }
 
 /**
@@ -113,7 +115,7 @@ export class BranchDropdown extends React.Component<
 
   public constructor(props: IBranchDropdownProps) {
     super(props)
-    this.state = { baseBranchStatus: null }
+    this.state = { baseBranchStatus: null, isBaseBranchNone: false }
   }
 
   public componentDidMount() {
@@ -161,26 +163,26 @@ export class BranchDropdown extends React.Component<
     const { tip, defaultBranch } = repositoryState.branchesState
 
     if (tip.kind !== TipState.Valid || key === null) {
-      if (this.state.baseBranchStatus !== null) {
-        this.setState({ baseBranchStatus: null })
+      if (this.state.baseBranchStatus !== null || this.state.isBaseBranchNone) {
+        this.setState({ baseBranchStatus: null, isBaseBranchNone: false })
       }
       return
     }
 
-    getBaseBranchStatus(
+    getBaseBranchStatusResult(
       repository,
       tip.branch,
       defaultBranch,
       currentPullRequest
     )
-      .then(status => {
+      .then(({ status, isNone }) => {
         if (this.isMountedFlag && this.baseStatusRequestId === requestId) {
-          this.setState({ baseBranchStatus: status })
+          this.setState({ baseBranchStatus: status, isBaseBranchNone: isNone })
         }
       })
       .catch(() => {
         if (this.isMountedFlag && this.baseStatusRequestId === requestId) {
-          this.setState({ baseBranchStatus: null })
+          this.setState({ baseBranchStatus: null, isBaseBranchNone: false })
         }
       })
   }
@@ -425,10 +427,15 @@ export class BranchDropdown extends React.Component<
     const baseBranchSubmenu = this.buildBaseBranchMenuItems(branch)
     if (baseBranchSubmenu.length > 0) {
       const currentBase = this.state.baseBranchStatus?.baseRefName
+      const baseBranchLabel = currentBase
+        ? `Base Branch (${currentBase})`
+        : this.state.isBaseBranchNone
+        ? 'Base Branch (None)'
+        : 'Set Base Branch'
       items.push(
         { type: 'separator' },
         {
-          label: currentBase ? `Base Branch (${currentBase})` : 'Set Base Branch',
+          label: baseBranchLabel,
           submenu: baseBranchSubmenu,
         }
       )
@@ -440,7 +447,7 @@ export class BranchDropdown extends React.Component<
   private buildBaseBranchMenuItems(currentBranch: Branch): IMenuItem[] {
     const { repository, repositoryState } = this.props
     const { allBranches, defaultBranch } = repositoryState.branchesState
-    const status = this.state.baseBranchStatus
+    const { baseBranchStatus: status, isBaseBranchNone } = this.state
 
     const seen = new Set<string>()
     const candidateNames: string[] = []
@@ -472,7 +479,7 @@ export class BranchDropdown extends React.Component<
       }
     }
 
-    if (candidateNames.length === 0) {
+    if (candidateNames.length === 0 && !isBaseBranchNone) {
       return []
     }
 
@@ -483,15 +490,28 @@ export class BranchDropdown extends React.Component<
             ? `Auto-detect (${status.baseRefName})`
             : 'Auto-detect',
         type: 'checkbox',
-        checked: !status?.isRecorded,
+        checked: !isBaseBranchNone && !status?.isRecorded,
         action: () => {
           void clearRecordedBaseBranch(repository, currentBranch.name).then(
             () => this.refreshBaseBranchStatus(true)
           )
         },
       },
-      { type: 'separator' },
+      {
+        label: 'None',
+        type: 'checkbox',
+        checked: isBaseBranchNone,
+        action: () => {
+          void setNoRecordedBaseBranch(repository, currentBranch.name).then(
+            () => this.refreshBaseBranchStatus(true)
+          )
+        },
+      },
     ]
+
+    if (candidateNames.length > 0) {
+      submenu.push({ type: 'separator' })
+    }
 
     for (const name of candidateNames) {
       submenu.push({

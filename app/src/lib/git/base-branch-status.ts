@@ -16,6 +16,13 @@ export interface IBaseBranchStatus {
   readonly isRecorded: boolean
 }
 
+export interface IBaseBranchStatusResult {
+  readonly status: IBaseBranchStatus | null
+  readonly isNone: boolean
+}
+
+export const NO_BASE_BRANCH_VALUE = ':none'
+
 interface IResolvedBaseRef {
   readonly baseBranchName: string
   readonly baseRefName: string
@@ -58,10 +65,25 @@ export async function setRecordedBaseBranch(
   baseBranchName: string
 ): Promise<void> {
   const normalized = normalizeBaseBranchName(baseBranchName)
-  if (!normalized || normalized === branchName) {
+  if (
+    !normalized ||
+    normalized === branchName ||
+    normalized === NO_BASE_BRANCH_VALUE
+  ) {
     return
   }
   await setConfigValue(repository, configKeyForBranch(branchName), normalized)
+}
+
+export async function setNoRecordedBaseBranch(
+  repository: Repository,
+  branchName: string
+): Promise<void> {
+  await setConfigValue(
+    repository,
+    configKeyForBranch(branchName),
+    NO_BASE_BRANCH_VALUE
+  )
 }
 
 export async function clearRecordedBaseBranch(
@@ -440,20 +462,24 @@ async function checkMergeConflicts(
   return conflictedFiles
 }
 
-export async function getBaseBranchStatus(
+export async function getBaseBranchStatusResult(
   repository: Repository,
   currentBranch: Branch,
   defaultBranch: Branch | null,
   currentPullRequest: PullRequest | null
-): Promise<IBaseBranchStatus | null> {
+): Promise<IBaseBranchStatusResult> {
   if (currentBranch.type !== BranchType.Local) {
-    return null
+    return { status: null, isNone: false }
   }
 
   const recordedName = await getRecordedBaseBranch(
     repository,
     currentBranch.name
   )
+
+  if (recordedName === NO_BASE_BRANCH_VALUE) {
+    return { status: null, isNone: true }
+  }
 
   let resolved: IResolvedBaseRef | null = null
 
@@ -466,7 +492,7 @@ export async function getBaseBranchStatus(
       defaultBranch !== null &&
       currentBranch.name === defaultBranch.nameWithoutRemote
     ) {
-      return null
+      return { status: null, isNone: false }
     }
 
     if (
@@ -504,7 +530,7 @@ export async function getBaseBranchStatus(
   }
 
   if (resolved === null) {
-    return null
+    return { status: null, isNone: false }
   }
 
   const headSha = currentBranch.tip.sha
@@ -514,7 +540,7 @@ export async function getBaseBranchStatus(
     headSha
   )
   if (counts === null) {
-    return null
+    return { status: null, isNone: false }
   }
 
   let conflictedFiles: ReadonlyArray<string> = []
@@ -527,16 +553,34 @@ export async function getBaseBranchStatus(
   }
 
   return {
-    baseBranchName: resolved.baseBranchName,
-    baseRefName: resolved.baseRefName,
-    baseSha: resolved.baseSha,
-    headSha,
-    behind: counts.behind,
-    ahead: counts.ahead,
-    conflictCount: conflictedFiles.length,
-    conflictedFiles,
-    isRecorded: resolved.isRecorded,
+    status: {
+      baseBranchName: resolved.baseBranchName,
+      baseRefName: resolved.baseRefName,
+      baseSha: resolved.baseSha,
+      headSha,
+      behind: counts.behind,
+      ahead: counts.ahead,
+      conflictCount: conflictedFiles.length,
+      conflictedFiles,
+      isRecorded: resolved.isRecorded,
+    },
+    isNone: false,
   }
+}
+
+export async function getBaseBranchStatus(
+  repository: Repository,
+  currentBranch: Branch,
+  defaultBranch: Branch | null,
+  currentPullRequest: PullRequest | null
+): Promise<IBaseBranchStatus | null> {
+  const result = await getBaseBranchStatusResult(
+    repository,
+    currentBranch,
+    defaultBranch,
+    currentPullRequest
+  )
+  return result.status
 }
 
 export function resolveRecordedBaseNameForNewBranch(

@@ -9,6 +9,8 @@ import { getBranches } from '../../../src/lib/git'
 import {
   clearRecordedBaseBranch,
   getBaseBranchStatus,
+  getBaseBranchStatusResult,
+  setNoRecordedBaseBranch,
   setRecordedBaseBranch,
 } from '../../../src/lib/git/base-branch-status'
 import { setupEmptyRepository } from '../../helpers/repositories'
@@ -215,5 +217,52 @@ describe('git/base-branch-status', () => {
       null
     )
     assert.strictEqual(clearedStatus, null)
+  })
+
+  it('suppresses base branch detection when explicitly set to none', async t => {
+    const { localRepo } = await setupRepoWithOrigin(t)
+
+    await gitOk(['checkout', '-b', '6.3'], localRepo.path)
+    await writeFile(path.join(localRepo.path, 'v63.txt'), '6.3\n')
+    await gitOk(['add', 'v63.txt'], localRepo.path)
+    await gitOk(['commit', '-m', '6.3 commit'], localRepo.path)
+
+    const mainBranch = await findBranch(localRepo, 'main')
+    const releaseBranch = await findBranch(localRepo, '6.3')
+
+    const autoResult = await getBaseBranchStatusResult(
+      localRepo,
+      releaseBranch,
+      mainBranch,
+      null
+    )
+    assert.strictEqual(autoResult.isNone, false)
+    assert.ok(autoResult.status !== null)
+    assert.strictEqual(autoResult.status.baseBranchName, 'main')
+
+    await setNoRecordedBaseBranch(localRepo, '6.3')
+    const noneResult = await getBaseBranchStatusResult(
+      localRepo,
+      releaseBranch,
+      mainBranch,
+      null
+    )
+    assert.strictEqual(noneResult.isNone, true)
+    assert.strictEqual(noneResult.status, null)
+    assert.strictEqual(
+      await getBaseBranchStatus(localRepo, releaseBranch, mainBranch, null),
+      null
+    )
+
+    await clearRecordedBaseBranch(localRepo, '6.3')
+    const restoredResult = await getBaseBranchStatusResult(
+      localRepo,
+      releaseBranch,
+      mainBranch,
+      null
+    )
+    assert.strictEqual(restoredResult.isNone, false)
+    assert.ok(restoredResult.status !== null)
+    assert.strictEqual(restoredResult.status.baseBranchName, 'main')
   })
 })
