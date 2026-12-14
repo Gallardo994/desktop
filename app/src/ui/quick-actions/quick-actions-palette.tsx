@@ -17,11 +17,13 @@ import {
 } from '../../lib/git/patch-actions'
 import {
   getHistoryFilesFloating,
+  getHistoryFilesPosition,
   getSkipTrashOnDiscard,
   getUseGitStagingArea,
   requestBranchCleanup,
   requestCherryPickBySha,
   setHistoryFilesFloating,
+  setHistoryFilesPosition,
   setSkipTrashOnDiscard,
   setUseGitStagingArea,
 } from '../../lib/fork-actions'
@@ -378,6 +380,22 @@ export class QuickActionsPalette extends React.Component<
           ? 'Currently floating icon rail (expands on hover)'
           : 'Currently pinned side panel',
         run: () => setHistoryFilesFloating(!getHistoryFilesFloating()),
+      },
+      {
+        id: 'action:toggle-history-files-position',
+        category: 'Action',
+        label:
+          getHistoryFilesPosition() === 'right'
+            ? 'Move History File List to Left'
+            : 'Move History File List to Right',
+        detail:
+          getHistoryFilesPosition() === 'right'
+            ? 'Currently docked on the right side of the diff'
+            : 'Currently docked on the left side of the diff (default)',
+        run: () =>
+          setHistoryFilesPosition(
+            getHistoryFilesPosition() === 'right' ? 'left' : 'right'
+          ),
       },
       {
         id: 'action:toggle-sidebar-floating',

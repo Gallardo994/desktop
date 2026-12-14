@@ -6,13 +6,17 @@ import {
   getFloatingCollapseDelayMs,
   getFloatingExpandDelayMs,
   getHistoryFilesFloating,
+  getHistoryFilesPosition,
+  HistoryFilesPosition,
   setHistoryFilesFloating,
+  setHistoryFilesPosition,
   subscribeHistoryFilesFloating,
+  subscribeHistoryFilesPosition,
 } from '../../lib/fork-actions'
 import { isLastPointerInsideRect } from '../../lib/floating-sidebar'
 import { Octicon } from '../octicons'
 import * as octicons from '../octicons/octicons.generated'
-import { Resizable } from '../resizable'
+import { Resizable, resizableComponentClass } from '../resizable'
 
 const COLLAPSED_RAIL_WIDTH = 40
 
@@ -27,6 +31,7 @@ interface IHistoryFileListPanelProps {
 
 interface IHistoryFileListPanelState {
   readonly isFloating: boolean
+  readonly position: HistoryFilesPosition
   readonly isOverlayOpen: boolean
   readonly isResizing: boolean
 }
@@ -36,10 +41,12 @@ export class HistoryFileListPanel extends React.Component<
   IHistoryFileListPanelState
 > {
   private readonly drawerRef = React.createRef<HTMLDivElement>()
+  private fixedContainer: HTMLDivElement | null = null
   private expandTimer: number | null = null
   private collapseTimer: number | null = null
   private isPointerInside = false
   private unsubscribeFloating: (() => void) | null = null
+  private unsubscribePosition: (() => void) | null = null
   private startX: number | null = null
   private startWidth: number | null = null
 
@@ -47,6 +54,7 @@ export class HistoryFileListPanel extends React.Component<
     super(props)
     this.state = {
       isFloating: getHistoryFilesFloating(),
+      position: getHistoryFilesPosition(),
       isOverlayOpen: false,
       isResizing: false,
     }
@@ -55,6 +63,9 @@ export class HistoryFileListPanel extends React.Component<
   public componentDidMount(): void {
     this.unsubscribeFloating = subscribeHistoryFilesFloating(
       this.onFloatingModeChanged
+    )
+    this.unsubscribePosition = subscribeHistoryFilesPosition(
+      this.onPositionChanged
     )
     window.addEventListener('mousedown', this.onWindowMouseDown, {
       capture: true,
@@ -81,6 +92,9 @@ export class HistoryFileListPanel extends React.Component<
   public componentWillUnmount(): void {
     this.unsubscribeFloating?.()
     this.unsubscribeFloating = null
+    this.unsubscribePosition?.()
+    this.unsubscribePosition = null
+    this.onFixedContainerRef(null)
     window.removeEventListener('mousedown', this.onWindowMouseDown, true)
     this.clearTimers()
     this.stopGlobalResizeListeners()
@@ -123,11 +137,68 @@ export class HistoryFileListPanel extends React.Component<
     })
   }
 
+  private onPositionChanged = (position: HistoryFilesPosition): void => {
+    this.clearTimers()
+    this.stopGlobalResizeListeners()
+    this.isPointerInside = false
+    this.setState({
+      position,
+      isOverlayOpen: false,
+      isResizing: false,
+    })
+  }
+
   private onToggleFloatingMode = (
     e: React.MouseEvent<HTMLButtonElement>
   ): void => {
     e.stopPropagation()
     setHistoryFilesFloating(!this.state.isFloating)
+  }
+
+  private onTogglePosition = (
+    e: React.MouseEvent<HTMLButtonElement>
+  ): void => {
+    e.stopPropagation()
+    setHistoryFilesPosition(this.state.position === 'right' ? 'left' : 'right')
+  }
+
+  private handleMenuResizeIncrease = (ev?: Event): void => {
+    const { min, max, value } = this.props.commitSummaryWidth
+    this.props.onResize(clamp(value + 5, min, max))
+    ev?.preventDefault()
+  }
+
+  private handleMenuResizeDecrease = (ev?: Event): void => {
+    const { min, max, value } = this.props.commitSummaryWidth
+    this.props.onResize(clamp(value - 5, min, max))
+    ev?.preventDefault()
+  }
+
+  private onFixedContainerRef = (ref: HTMLDivElement | null): void => {
+    if (this.fixedContainer === ref) {
+      return
+    }
+    if (this.fixedContainer !== null) {
+      this.fixedContainer.removeEventListener(
+        'increase-active-resizable-width',
+        this.handleMenuResizeIncrease
+      )
+      this.fixedContainer.removeEventListener(
+        'decrease-active-resizable-width',
+        this.handleMenuResizeDecrease
+      )
+    }
+    if (ref !== null) {
+      ref.addEventListener(
+        'increase-active-resizable-width',
+        this.handleMenuResizeIncrease
+      )
+      ref.addEventListener(
+        'decrease-active-resizable-width',
+        this.handleMenuResizeDecrease
+      )
+    }
+    this.fixedContainer = ref
   }
 
   private clearExpandTimer(): void {
@@ -221,7 +292,11 @@ export class HistoryFileListPanel extends React.Component<
     }
 
     const { min, max } = this.props.commitSummaryWidth
-    const newWidth = clamp(this.startWidth + (e.clientX - this.startX), min, max)
+    const delta =
+      this.state.position === 'right'
+        ? this.startX - e.clientX
+        : e.clientX - this.startX
+    const newWidth = clamp(this.startWidth + delta, min, max)
     this.props.onResize(newWidth)
     e.preventDefault()
   }
@@ -259,7 +334,7 @@ export class HistoryFileListPanel extends React.Component<
 
   private renderHeader(): JSX.Element | null {
     const { fileCount } = this.props
-    const { isFloating, isOverlayOpen } = this.state
+    const { isFloating, position, isOverlayOpen } = this.state
 
     if (fileCount === 0 && !isFloating) {
       return null
@@ -267,6 +342,7 @@ export class HistoryFileListPanel extends React.Component<
 
     const filesPlural = fileCount === 1 ? 'file' : 'files'
     const isCollapsed = isFloating && !isOverlayOpen
+    const isRight = position === 'right'
 
     return (
       <div
@@ -285,48 +361,102 @@ export class HistoryFileListPanel extends React.Component<
             {` changed ${filesPlural}`}
           </span>
         </span>
-        <button
-          type="button"
-          tabIndex={isCollapsed ? -1 : 0}
-          className={classNames('file-list-mode-toggle', {
-            floating: isFloating,
-          })}
-          onClick={this.onToggleFloatingMode}
-          title={
-            isFloating
-              ? 'Pin file list (switch to fixed mode)'
-              : 'Unpin file list (switch to floating mode)'
-          }
-          aria-label={
-            isFloating
-              ? 'Switch History file list to fixed mode'
-              : 'Switch History file list to floating mode'
-          }
-          aria-pressed={isFloating}
-        >
-          <Octicon symbol={isFloating ? octicons.pinSlash : octicons.pin} />
-        </button>
+        <div className="file-list-header-actions">
+          <button
+            type="button"
+            tabIndex={isCollapsed ? -1 : 0}
+            className="file-list-header-button file-list-position-toggle"
+            onClick={this.onTogglePosition}
+            title={
+              isRight ? 'Move file list to left' : 'Move file list to right'
+            }
+            aria-label={
+              isRight
+                ? 'Move History file list to left'
+                : 'Move History file list to right'
+            }
+            aria-pressed={isRight}
+          >
+            <Octicon
+              symbol={isRight ? octicons.moveToStart : octicons.moveToEnd}
+            />
+          </button>
+          <button
+            type="button"
+            tabIndex={isCollapsed ? -1 : 0}
+            className={classNames(
+              'file-list-header-button file-list-mode-toggle',
+              {
+                floating: isFloating,
+              }
+            )}
+            onClick={this.onToggleFloatingMode}
+            title={
+              isFloating
+                ? 'Pin file list (switch to fixed mode)'
+                : 'Unpin file list (switch to floating mode)'
+            }
+            aria-label={
+              isFloating
+                ? 'Switch History file list to fixed mode'
+                : 'Switch History file list to floating mode'
+            }
+            aria-pressed={isFloating}
+          >
+            <Octicon symbol={isFloating ? octicons.pinSlash : octicons.pin} />
+          </button>
+        </div>
       </div>
     )
   }
 
   public render(): JSX.Element {
     const { commitSummaryWidth, onResize, onReset, children } = this.props
-    const { isFloating, isOverlayOpen, isResizing } = this.state
+    const { isFloating, position, isOverlayOpen, isResizing } = this.state
+    const isRight = position === 'right'
 
     if (!isFloating) {
+      if (!isRight) {
+        return (
+          <Resizable
+            width={commitSummaryWidth.value}
+            minimumWidth={commitSummaryWidth.min}
+            maximumWidth={commitSummaryWidth.max}
+            onResize={onResize}
+            onReset={onReset}
+            description="Selected commit file list"
+          >
+            {this.renderHeader()}
+            {children}
+          </Resizable>
+        )
+      }
+
       return (
-        <Resizable
-          width={commitSummaryWidth.value}
-          minimumWidth={commitSummaryWidth.min}
-          maximumWidth={commitSummaryWidth.max}
-          onResize={onResize}
-          onReset={onReset}
-          description="Selected commit file list"
+        <div
+          ref={this.onFixedContainerRef}
+          className={classNames(
+            resizableComponentClass,
+            'history-file-list-fixed',
+            'dock-right'
+          )}
+          style={{
+            width: clamp(commitSummaryWidth),
+            minWidth: commitSummaryWidth.min,
+            maxWidth: commitSummaryWidth.max,
+          }}
         >
           {this.renderHeader()}
           {children}
-        </Resizable>
+          <button
+            type="button"
+            tabIndex={-1}
+            onMouseDown={this.handleDragStart}
+            onDoubleClick={onReset}
+            className="resize-handle"
+            aria-label="Resize handle"
+          />
+        </div>
       )
     }
 
@@ -338,6 +468,7 @@ export class HistoryFileListPanel extends React.Component<
         className={classNames('history-file-list-floating-slot', {
           expanded: isOverlayOpen,
           resizing: isResizing,
+          'dock-right': isRight,
         })}
         style={{ width: COLLAPSED_RAIL_WIDTH }}
       >
@@ -347,6 +478,7 @@ export class HistoryFileListPanel extends React.Component<
             expanded: isOverlayOpen,
             collapsed: !isOverlayOpen,
             resizing: isResizing,
+            'dock-right': isRight,
           })}
           style={{ width: drawerWidth }}
           onMouseEnter={this.onMouseEnter}

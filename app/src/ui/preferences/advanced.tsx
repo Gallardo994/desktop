@@ -9,11 +9,14 @@ import {
   DEFAULT_FLOATING_EXPAND_DELAY_MS,
   getFloatingCollapseDelayMs,
   getFloatingExpandDelayMs,
+  getHistoryFilesPosition,
   getSkipTrashOnDiscard,
   getUseGitStagingArea,
+  HistoryFilesPosition,
   MAX_FLOATING_DELAY_MS,
   setFloatingCollapseDelayMs,
   setFloatingExpandDelayMs,
+  setHistoryFilesPosition,
   setSkipTrashOnDiscard,
   setUseGitStagingArea,
 } from '../../lib/fork-actions'
@@ -35,6 +38,7 @@ interface IAdvancedPreferencesState {
   readonly useExternalCredentialHelper: boolean
   readonly skipTrashOnDiscard: boolean
   readonly useGitStagingArea: boolean
+  readonly historyFilesPosition: HistoryFilesPosition
   readonly floatingExpandDelayMs: number
   readonly floatingCollapseDelayMs: number
 }
@@ -52,6 +56,7 @@ export class Advanced extends React.Component<
       useExternalCredentialHelper: this.props.useExternalCredentialHelper,
       skipTrashOnDiscard: getSkipTrashOnDiscard(),
       useGitStagingArea: getUseGitStagingArea(),
+      historyFilesPosition: getHistoryFilesPosition(),
       floatingExpandDelayMs: getFloatingExpandDelayMs(),
       floatingCollapseDelayMs: getFloatingCollapseDelayMs(),
     }
@@ -109,6 +114,16 @@ export class Advanced extends React.Component<
     const value = event.currentTarget.checked
     setUseGitStagingArea(value)
     this.setState({ useGitStagingArea: value })
+  }
+
+  private onHistoryFilesPositionChanged = (
+    event: React.FormEvent<HTMLInputElement>
+  ) => {
+    const position: HistoryFilesPosition = event.currentTarget.checked
+      ? 'right'
+      : 'left'
+    setHistoryFilesPosition(position)
+    this.setState({ historyFilesPosition: position })
   }
 
   private onFloatingExpandDelayChanged = (
@@ -240,6 +255,29 @@ export class Advanced extends React.Component<
               Ticking or unticking files and diff lines in the Changes tab
               stages or unstages them directly in the Git index instead of
               tracking selection only in memory.
+            </p>
+          </div>
+        </div>
+        <div className="advanced-section">
+          <h2>History panel</h2>
+          <Checkbox
+            label="Show changed files list on the right side"
+            value={
+              this.state.historyFilesPosition === 'right'
+                ? CheckboxValue.On
+                : CheckboxValue.Off
+            }
+            onChange={this.onHistoryFilesPositionChanged}
+            ariaDescribedBy="history-files-position-description"
+          />
+          <div
+            id="history-files-position-description"
+            className="settings-description"
+          >
+            <p>
+              Places the History changed files sidebar on the right edge of the
+              diff view instead of the left. Works in both fixed and floating
+              modes and can also be toggled from the file list header.
             </p>
           </div>
         </div>

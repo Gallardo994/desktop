@@ -215,6 +215,48 @@ export function subscribeHistoryFilesFloating(
   }
 }
 
+export type HistoryFilesPosition = 'left' | 'right'
+
+const HISTORY_FILES_POSITION_KEY = 'history-files-position'
+let historyFilesPositionFallback: HistoryFilesPosition = 'left'
+type HistoryFilesPositionListener = (position: HistoryFilesPosition) => void
+const historyFilesPositionListeners = new Set<HistoryFilesPositionListener>()
+
+export function getHistoryFilesPosition(): HistoryFilesPosition {
+  if (typeof localStorage === 'undefined') {
+    return historyFilesPositionFallback
+  }
+  try {
+    return localStorage.getItem(HISTORY_FILES_POSITION_KEY) === 'right'
+      ? 'right'
+      : 'left'
+  } catch {
+    return historyFilesPositionFallback
+  }
+}
+
+export function setHistoryFilesPosition(position: HistoryFilesPosition): void {
+  historyFilesPositionFallback = position
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(HISTORY_FILES_POSITION_KEY, position)
+    } catch {
+    }
+  }
+  for (const listener of historyFilesPositionListeners) {
+    listener(position)
+  }
+}
+
+export function subscribeHistoryFilesPosition(
+  listener: HistoryFilesPositionListener
+): () => void {
+  historyFilesPositionListeners.add(listener)
+  return () => {
+    historyFilesPositionListeners.delete(listener)
+  }
+}
+
 const FLOATING_EXPAND_DELAY_KEY = 'floating-pane-expand-delay-ms'
 const FLOATING_COLLAPSE_DELAY_KEY = 'floating-pane-collapse-delay-ms'
 

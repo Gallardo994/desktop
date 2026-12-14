@@ -1472,10 +1472,10 @@ dialog#cherry-pick-by-sha {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 28px;
+  padding: 0 52px;
   overflow: hidden;
   transition: padding 240ms cubic-bezier(0.25, 0.8, 0.25, 1),
-    border-right-color 220ms ease;
+    border-right-color 220ms ease, border-left-color 220ms ease;
 
   .file-list-header-title {
     display: inline-flex;
@@ -1501,11 +1501,19 @@ dialog#cherry-pick-by-sha {
       opacity 160ms ease;
   }
 
-  .file-list-mode-toggle {
+  .file-list-header-actions {
     position: absolute;
     right: 4px;
     top: 50%;
     transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 1;
+    transition: opacity 150ms ease;
+  }
+
+  .file-list-header-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1517,9 +1525,7 @@ dialog#cherry-pick-by-sha {
     background: transparent;
     color: var(--text-secondary-color);
     cursor: pointer;
-    opacity: 1;
-    transition: opacity 150ms ease, background-color 120ms ease,
-      color 120ms ease;
+    transition: background-color 120ms ease, color 120ms ease;
 
     .octicon {
       width: 13px;
@@ -1550,11 +1556,31 @@ dialog#cherry-pick-by-sha {
       opacity: 0;
     }
 
-    .file-list-mode-toggle {
+    .file-list-header-actions {
       opacity: 0;
       pointer-events: none;
     }
   }
+}
+
+.history-file-list-fixed.dock-right {
+  order: 1;
+
+  .resize-handle {
+    left: -3px;
+    right: auto;
+  }
+
+  .file-list-header,
+  .fill-window {
+    border-right: none;
+    border-left: var(--base-border);
+  }
+}
+
+#history .history-file-list-fixed.dock-right .file-list {
+  border-right: none;
+  border-left: var(--base-border);
 }
 
 .history-file-list-floating-slot {
@@ -1562,6 +1588,10 @@ dialog#cherry-pick-by-sha {
   flex: 0 0 auto;
   height: 100%;
   z-index: 13;
+
+  &.dock-right {
+    order: 1;
+  }
 }
 
 .history-file-list-floating-drawer {
@@ -1585,7 +1615,7 @@ dialog#cherry-pick-by-sha {
   .file-list {
     flex: 1 1 0;
     min-height: 0;
-    transition: border-right-color 220ms ease;
+    transition: border-right-color 220ms ease, border-left-color 220ms ease;
 
     .file {
       overflow: hidden;
@@ -1609,7 +1639,8 @@ dialog#cherry-pick-by-sha {
   }
 
   .fill-window {
-    transition: opacity 160ms ease, border-right-color 220ms ease;
+    transition: opacity 160ms ease, border-right-color 220ms ease,
+      border-left-color 220ms ease;
   }
 
   .resize-handle {
@@ -1661,10 +1692,50 @@ dialog#cherry-pick-by-sha {
       border-right: 1px solid var(--box-border-contrast-color);
     }
   }
+
+  &.dock-right {
+    left: auto;
+    right: 0;
+
+    .resize-handle {
+      left: 0;
+      right: auto;
+    }
+
+    .file-list-header,
+    .fill-window {
+      border-right: none;
+      border-left: var(--base-border);
+    }
+
+    &.expanded {
+      box-shadow: -4px 0 14px rgba(0, 0, 0, 0.08);
+
+      .file-list-header,
+      .fill-window {
+        border-right: none;
+        border-left: 1px solid var(--box-border-contrast-color);
+      }
+    }
+  }
+}
+
+#history .history-file-list-floating-drawer.dock-right .file-list {
+  border-right: none;
+  border-left: var(--base-border);
+}
+
+#history .history-file-list-floating-drawer.dock-right.expanded .file-list {
+  border-right: none;
+  border-left: 1px solid var(--box-border-contrast-color);
 }
 
 body.theme-dark .history-file-list-floating-drawer.expanded {
   box-shadow: 4px 0 16px rgba(0, 0, 0, 0.24);
+
+  &.dock-right {
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.24);
+  }
 }
 
 .sidebar-tabs-row {
