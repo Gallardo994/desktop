@@ -38,6 +38,11 @@ import { PopupType } from '../models/popup'
 import { isAssistedCommitRepositoryLocked } from '../models/assisted-commit-run'
 import { isRepositoryAffectedByAssistedCommit } from '../lib/git/repository-operation'
 import { CommitIdentityMode } from '../lib/managed-commit-identity'
+import {
+  getGraphWorkspaceLayout,
+  subscribeGraphWorkspaceLayout,
+} from '../lib/fork-actions'
+import { GraphWorkspaceView } from './graph-workspace/graph-workspace-view'
 
 interface IRepositoryViewProps {
   readonly commitIdentityMode?: CommitIdentityMode
@@ -149,6 +154,7 @@ interface IRepositoryViewProps {
 interface IRepositoryViewState {
   readonly changesListScrollTop: number
   readonly compareListScrollTop: number
+  readonly graphWorkspaceLayout: boolean
 }
 
 const enum Tab {
@@ -172,6 +178,7 @@ export class RepositoryView extends React.Component<
 
   private focusHistoryNeeded: boolean = false
   private focusChangesNeeded: boolean = false
+  private unsubscribeGraphWorkspaceLayout: (() => void) | null = null
 
   public constructor(props: IRepositoryViewProps) {
     super(props)
@@ -179,6 +186,7 @@ export class RepositoryView extends React.Component<
     this.state = {
       changesListScrollTop: 0,
       compareListScrollTop: 0,
+      graphWorkspaceLayout: getGraphWorkspaceLayout(),
     }
   }
 
@@ -655,6 +663,34 @@ export class RepositoryView extends React.Component<
   }
 
   public render() {
+    if (this.state.graphWorkspaceLayout) {
+      return (
+        <UiView id="repository" className="graph-workspace-active">
+          <GraphWorkspaceView
+            repository={this.props.repository}
+            state={this.props.state}
+            dispatcher={this.props.dispatcher}
+            imageDiffType={this.props.imageDiffType}
+            hideWhitespaceInDiff={this.props.hideWhitespaceInChangesDiff}
+            showSideBySideDiff={this.props.showSideBySideDiff}
+            preferAbsoluteDates={this.props.preferAbsoluteDates}
+            skipCommitHooks={this.props.skipCommitHooks}
+            signOffCommits={this.props.signOffCommits}
+            allowEmptyCommit={this.props.allowEmptyCommit}
+            isShowingModal={this.props.isShowingModal}
+            isShowingFoldout={this.props.isShowingFoldout}
+            onOpenInExternalEditor={this.props.onOpenInExternalEditor}
+            onViewCommitOnGitHub={this.props.onViewCommitOnGitHub}
+            onOpenSubmodule={this.onOpenSubmodule}
+            onChangeImageDiffType={this.onChangeImageDiffType}
+            onCherryPick={this.props.onCherryPick}
+            onRevertCommit={this.onRevertCommit}
+          />
+          {this.maybeRenderTutorialPanel()}
+        </UiView>
+      )
+    }
+
     return (
       <UiView id="repository">
         {this.renderSidebar()}
@@ -678,10 +714,17 @@ export class RepositoryView extends React.Component<
 
   public componentDidMount() {
     window.addEventListener('keydown', this.onGlobalKeyDown)
+    this.unsubscribeGraphWorkspaceLayout = subscribeGraphWorkspaceLayout(
+      enabled => {
+        this.setState({ graphWorkspaceLayout: enabled })
+      }
+    )
   }
 
   public componentWillUnmount() {
     window.removeEventListener('keydown', this.onGlobalKeyDown)
+    this.unsubscribeGraphWorkspaceLayout?.()
+    this.unsubscribeGraphWorkspaceLayout = null
   }
 
   public componentDidUpdate(): void {

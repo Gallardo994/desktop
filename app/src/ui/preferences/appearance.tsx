@@ -21,6 +21,10 @@ import {
   numberFormatToKey,
 } from '../../models/formatting-preferences'
 import { formatNumber } from '../../lib/format-number'
+import {
+  getGraphWorkspaceLayout,
+  setGraphWorkspaceLayout,
+} from '../../lib/fork-actions'
 
 interface IAppearanceProps {
   readonly selectedTheme: ApplicationTheme
@@ -42,6 +46,7 @@ interface IAppearanceProps {
 interface IAppearanceState {
   readonly selectedTheme: ApplicationTheme | null
   readonly selectedTabSize: number
+  readonly graphWorkspaceLayout: boolean
 }
 
 export class Appearance extends React.Component<
@@ -58,6 +63,7 @@ export class Appearance extends React.Component<
     this.state = {
       selectedTheme: usePropTheme ? props.selectedTheme : null,
       selectedTabSize: props.selectedTabSize,
+      graphWorkspaceLayout: getGraphWorkspaceLayout(),
     }
 
     if (!usePropTheme) {
@@ -136,6 +142,14 @@ export class Appearance extends React.Component<
     event: React.FormEvent<HTMLInputElement>
   ) => {
     this.props.onAlwaysShowWorktreeListChanged(event.currentTarget.checked)
+  }
+
+  private onGraphWorkspaceLayoutChanged = (
+    event: React.FormEvent<HTMLInputElement>
+  ) => {
+    const enabled = event.currentTarget.checked
+    setGraphWorkspaceLayout(enabled)
+    this.setState({ graphWorkspaceLayout: enabled })
   }
 
   public renderThemeSwatch = (theme: ApplicationTheme) => {
@@ -297,10 +311,40 @@ export class Appearance extends React.Component<
     )
   }
 
+  private renderLayout() {
+    return (
+      <div className="appearance-section">
+        <h2 id="layout-heading">Layout</h2>
+
+        <Checkbox
+          label="Use 3-column Graph Workspace layout"
+          value={
+            this.state.graphWorkspaceLayout
+              ? CheckboxValue.On
+              : CheckboxValue.Off
+          }
+          onChange={this.onGraphWorkspaceLayoutChanged}
+          ariaDescribedBy="graph-workspace-layout-description"
+        />
+        <div
+          id="graph-workspace-layout-description"
+          className="settings-description"
+        >
+          <p>
+            Shows a left refs tree (local, remote, stashes, tags), a full-width
+            all-branches commit graph in the center, and a right inspector with
+            split Unstaged and Staged file lists.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   public render() {
     return (
       <DialogContent>
         {this.renderSelectedTheme()}
+        {this.renderLayout()}
         {this.renderFormatting()}
         {this.renderMiscellaneous()}
       </DialogContent>

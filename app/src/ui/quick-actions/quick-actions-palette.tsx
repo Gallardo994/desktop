@@ -16,12 +16,14 @@ import {
   saveWorkingTreePatch,
 } from '../../lib/git/patch-actions'
 import {
+  getGraphWorkspaceLayout,
   getHistoryFilesFloating,
   getHistoryFilesPosition,
   getSkipTrashOnDiscard,
   getUseGitStagingArea,
   requestBranchCleanup,
   requestCherryPickBySha,
+  setGraphWorkspaceLayout,
   setHistoryFilesFloating,
   setHistoryFilesPosition,
   setSkipTrashOnDiscard,
@@ -358,6 +360,17 @@ export class QuickActionsPalette extends React.Component<
           ? 'Currently skipping Trash'
           : 'Currently moving to Trash',
         run: () => setSkipTrashOnDiscard(!getSkipTrashOnDiscard()),
+      },
+      {
+        id: 'action:toggle-graph-workspace-layout',
+        category: 'Action',
+        label: getGraphWorkspaceLayout()
+          ? 'Switch to Classic Layout'
+          : 'Switch to 3-Column Graph Workspace Layout',
+        detail: getGraphWorkspaceLayout()
+          ? 'Currently using 3-column refs + graph + staging layout'
+          : 'Currently using classic layout (default)',
+        run: () => setGraphWorkspaceLayout(!getGraphWorkspaceLayout()),
       },
       {
         id: 'action:toggle-git-staging',

@@ -327,3 +327,42 @@ export function setFloatingCollapseDelayMs(ms: number): void {
     }
   }
 }
+
+const GRAPH_WORKSPACE_LAYOUT_KEY = 'graph-workspace-layout'
+let graphWorkspaceLayoutFallback = false
+type GraphWorkspaceLayoutListener = (enabled: boolean) => void
+const graphWorkspaceLayoutListeners = new Set<GraphWorkspaceLayoutListener>()
+
+export function getGraphWorkspaceLayout(): boolean {
+  if (typeof localStorage === 'undefined') {
+    return graphWorkspaceLayoutFallback
+  }
+  try {
+    return localStorage.getItem(GRAPH_WORKSPACE_LAYOUT_KEY) === 'true'
+  } catch {
+    return graphWorkspaceLayoutFallback
+  }
+}
+
+export function setGraphWorkspaceLayout(enabled: boolean): void {
+  graphWorkspaceLayoutFallback = enabled
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(GRAPH_WORKSPACE_LAYOUT_KEY, String(enabled))
+    } catch {
+      // ignore storage errors
+    }
+  }
+  for (const listener of graphWorkspaceLayoutListeners) {
+    listener(enabled)
+  }
+}
+
+export function subscribeGraphWorkspaceLayout(
+  listener: GraphWorkspaceLayoutListener
+): () => void {
+  graphWorkspaceLayoutListeners.add(listener)
+  return () => {
+    graphWorkspaceLayoutListeners.delete(listener)
+  }
+}
