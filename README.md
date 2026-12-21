@@ -28,6 +28,7 @@ Everything below is implemented on branch `custom` in isolated modules with mini
 - **Skip Trash on Discard** — opt-in setting under **Settings → Advanced** (and toggleable via `⇧⇧` Quick Actions) to reset modified files and delete untracked files directly without moving them to the Trash.
 - **Copilot & GitHub.com Upsell Stripping** — disables Copilot commit features/menus/Settings tab and hides the "Publish your repository to GitHub" prompt on local repos.
 - **Upstream Auto-Updater Disabled** — disables Electron's `autoUpdater` / Squirrel update checks and installs so upstream GitHub Desktop releases never overwrite the custom fork.
+- **Telemetry & Error Reporting Disabled** — cuts usage stats submissions (`cafe.github.com`), opt-in/opt-out pings, UI activity tracking, crash/error reports to GitHub Central, and the Settings/Welcome usage-stats prompts.
 
 ### Building This Fork Yourself (macOS)
 

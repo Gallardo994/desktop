@@ -1,6 +1,5 @@
 import { StatsDatabase, ILaunchStats, IDailyMeasures } from './stats-database'
 import { getVersion } from '../../ui/lib/app-proxy'
-import { hasShownWelcomeFlow } from '../welcome'
 import {
   Account,
   isDotComAccount,
@@ -46,7 +45,6 @@ import { isInApplicationFolder } from '../../ui/main-process-proxy'
 import { getRendererGUID } from '../get-renderer-guid'
 import { ValidNotificationPullRequestReviewState } from '../valid-notification-pull-request-review'
 import { useExternalCredentialHelperKey } from '../trampoline/use-external-credential-helper'
-import { getUserAgent } from '../http'
 import { getHooksEnvEnabled } from '../hooks/config'
 import { parseModelKey } from '../copilot/byok'
 import { DefaultCopilotModel } from '../stores/copilot-store'
@@ -67,20 +65,12 @@ type PullRequestReviewStatFieldSuffix =
 type PullRequestReviewStatField =
   `pullRequestReview${PullRequestReviewStatFieldInfix}${PullRequestReviewStatFieldSuffix}`
 
-const StatsEndpoint =
-  'https://cafe.github.com/twirp/clientappsfe.observability.v1.TelemetryAPI/RecordEvents'
-
-/** The URL to the stats samples page. */
 export const SamplesURL =
   'https://github.com/desktop/desktop/blob/development/docs/process/usage-data.md'
 
 const LastDailyStatsReportKey = 'last-daily-stats-report'
 
-/** The localStorage key for whether the user has opted out. */
 const StatsOptOutKey = 'stats-opt-out'
-
-/** Have we successfully sent the stats opt-in? */
-const HasSentOptInPingKey = 'has-sent-stats-opt-in-ping'
 
 const WelcomeWizardInitiatedAtKey = 'welcome-wizard-initiated-at'
 const WelcomeWizardCompletedAtKey = 'welcome-wizard-terminated-at'
@@ -728,15 +718,8 @@ export function buildStatsPayload(body: StatsPayload): ITelemetryPayload {
   }
 }
 
-const defaultPostImplementation = (body: StatsPayload) => {
-  return fetch(StatsEndpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'user-agent': getUserAgent(),
-    },
-    body: JSON.stringify(buildStatsPayload(body)),
-  })
+const defaultPostImplementation = async (_body: StatsPayload) => {
+  return new Response(null, { status: 204 })
 }
 
 /** The store for the app's stats. */
@@ -752,25 +735,11 @@ export class StatsStore implements IStatsStore {
     private readonly uiActivityMonitor: IUiActivityMonitor,
     private readonly post = defaultPostImplementation
   ) {
-    const storedValue = getHasOptedOutOfStats()
-
-    this.optOut = storedValue || false
-
-    // If the user has set an opt out value but we haven't sent the ping yet,
-    // give it a shot now.
-    if (!getBoolean(HasSentOptInPingKey, false)) {
-      this.sendOptInStatusPing(this.optOut, storedValue)
-    }
-
-    this.enableUiActivityMonitoring()
-
-    window.addEventListener('unhandledrejection', async () => {
-      try {
-        this.increment('unhandledRejectionCount')
-      } catch (err) {
-        log.error(`Failed recording unhandled rejection`, err)
-      }
-    })
+    this.optOut = true
+    setBoolean(StatsOptOutKey, true)
+    void this.post
+    void this.shouldReportDailyStats
+    void this.getDailyStats
   }
 
   /** Should the app report its daily stats? */
@@ -820,66 +789,18 @@ export class StatsStore implements IStatsStore {
     return this.increment(measures[event.kind])
   }
 
-  /** Report any stats which are eligible for reporting. */
   public async reportStats(
-    accounts: ReadonlyArray<Account>,
-    repositories: ReadonlyArray<Repository>
+    _accounts: ReadonlyArray<Account>,
+    _repositories: ReadonlyArray<Repository>
   ) {
-    if (this.optOut) {
-      return
-    }
-
-    // Never report stats while in dev or test. They could be pretty crazy.
-    if (__DEV__ || process.env.TEST_ENV) {
-      return
-    }
-
-    // don't report until the user has had a chance to view and opt-in for
-    // sharing their stats with us
-    if (!hasShownWelcomeFlow()) {
-      return
-    }
-
-    if (!this.shouldReportDailyStats()) {
-      return
-    }
-
-    const now = Date.now()
-
-    if (await this.sendStats(accounts, repositories)) {
-      await this.clearDailyStats()
-      setNumber(LastDailyStatsReportKey, now)
-    }
+    return
   }
 
-  /**
-   * Send the current stats immediately without clearing them or updating the
-   * daily reporting schedule.
-   */
   public async sendStats(
-    accounts: ReadonlyArray<Account>,
-    repositories: ReadonlyArray<Repository>
+    _accounts: ReadonlyArray<Account>,
+    _repositories: ReadonlyArray<Repository>
   ): Promise<boolean> {
-    if (this.optOut) {
-      return false
-    }
-
-    const payload = await this.getDailyStats(accounts, repositories)
-
-    try {
-      const response = await this.post(payload)
-      if (!response.ok) {
-        throw new Error(
-          `Unexpected status: ${response.statusText} (${response.status})`
-        )
-      }
-
-      log.info('Stats reported.')
-      return true
-    } catch (e) {
-      log.error('Error reporting stats:', e)
-      return false
-    }
+    return false
   }
 
   /** Record the given launch stats. */
@@ -1185,25 +1106,14 @@ export class StatsStore implements IStatsStore {
         : 'repoWithoutIndicatorClicked'
     )
 
-  /** Set whether the user has opted out of stats reporting. */
   public async setOptOut(
-    optOut: boolean,
-    userViewedPrompt: boolean
+    _optOut: boolean,
+    _userViewedPrompt: boolean
   ): Promise<void> {
-    const changed = this.optOut !== optOut
-
-    this.optOut = optOut
-
-    const previousValue = getBoolean(StatsOptOutKey)
-
-    setBoolean(StatsOptOutKey, optOut)
-
-    if (changed || userViewedPrompt) {
-      await this.sendOptInStatusPing(optOut, previousValue)
-    }
+    this.optOut = true
+    setBoolean(StatsOptOutKey, true)
   }
 
-  /** Has the user opted out of stats reporting? */
   public getOptOut(): boolean {
     return this.optOut
   }
@@ -1570,36 +1480,6 @@ export class StatsStore implements IStatsStore {
    *                      localStorage key, or undefined if no previously stored
    *                      value exists.
    */
-  private async sendOptInStatusPing(
-    optOut: boolean,
-    previousValue: boolean | undefined
-  ): Promise<void> {
-    // The analytics pipeline expects us to submit `optIn` but we track `optOut`
-    // so we need to invert the value before we send it.
-    const optIn = !optOut
-    const previousOptInValue =
-      previousValue === undefined ? null : !previousValue
-    const direction = optIn ? 'in' : 'out'
-
-    try {
-      const response = await this.post({
-        eventType: 'ping',
-        optIn,
-        previousOptInValue,
-      })
-      if (!response.ok) {
-        throw new Error(
-          `Unexpected status: ${response.statusText} (${response.status})`
-        )
-      }
-
-      setBoolean(HasSentOptInPingKey, true)
-
-      log.info(`Opt ${direction} reported.`)
-    } catch (e) {
-      log.error(`Error reporting opt ${direction}:`, e)
-    }
-  }
 }
 
 /**
